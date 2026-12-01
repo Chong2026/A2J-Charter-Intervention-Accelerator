@@ -24,6 +24,7 @@ def make_db(path):
         ("40002", "New v. Pending - 2026-10-08", "2026-10-08", 1, ""),
         ("40003", "Contract v. Dispute - 2026-09-01", "2026-09-01", 0, ""),
         ("40004", "Ancient v. Case - 2024-01-01", "2024-01-01", 1, "s. 7"),
+        ("41818", "Estate of Craig Sutherland v. Murphy - 2026-07-09", "2026-07-09", 1, "s. 11(c)"),
     ]
     for no, title, granted, charter, tags in rows:
         db.execute("INSERT INTO pending_cases (case_no, title, docket_url, granted_on, appeal_from, is_charter, "
@@ -32,7 +33,10 @@ def make_db(path):
                     "Alberta", charter, tags))
     deadlines = [("42224", "intervention_motion", "2026-12-01"), ("42224", "intervener_factum", "2027-02-15"),
                  ("40001", "intervention_motion", "2026-07-01"), ("40003", "intervention_motion", "2026-12-01"),
-                 ("40004", "intervention_motion", "2024-05-01")]
+                 ("40004", "intervention_motion", "2024-05-01"),
+                 # Sutherland: motion deadline passed, later steps still ahead
+                 ("41818", "intervention_motion", "2026-11-16"), ("41818", "response_to_intervention_motions", "2026-11-26"),
+                 ("41818", "reply_on_intervention_motions", "2026-12-03"), ("41818", "intervener_factum", "2027-01-25")]
     db.executemany("INSERT INTO pending_deadlines (case_no, kind, due_date) VALUES (?,?,?)", deadlines)
     db.commit()
 
@@ -40,7 +44,7 @@ def make_db(path):
 def test_build_site(tmp_path):
     make_db(tmp_path / "m.sqlite")
     counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
-    assert counts == {"open": 1, "pending": 1, "closed": 1}   # 40003 not Charter; 40004 too old
+    assert counts == {"open": 2, "pending": 1, "in_progress": 0, "closed": 1}   # 40003 not Charter; 40004 too old
 
     page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     assert "His Majesty the King in right of Alberta v. Prabjot Singh Wirring</a>" in page   # date suffix removed
@@ -51,14 +55,32 @@ def test_build_site(tmp_path):
     assert "Law Foundation of Ontario" in page
 
     data = json.loads((tmp_path / "site" / "cases.json").read_text(encoding="utf-8"))
-    assert [c["case_no"] for c in data["open"]] == ["42224"]
-    assert data["open"][0]["charter_issues"] == ["s. 1", "s. 2(a)", "s. 15"]
+    assert [c["case_no"] for c in data["open"]] == ["41818", "42224"]
+    assert data["open"][1]["charter_issues"] == ["s. 1", "s. 2(a)", "s. 15"]
 
     ics = (tmp_path / "site" / "calendar.ics").read_bytes().decode("utf-8")
     assert ics.startswith("BEGIN:VCALENDAR\r\n") and ics.endswith("END:VCALENDAR\r\n")
-    assert ics.count("BEGIN:VEVENT") == 2                                       # motion + intervener factum
+    assert ics.count("BEGIN:VEVENT") == 4                                       # motion + intervener factum, two cases
     assert "DTSTART;VALUE=DATE:20261201" in ics and "DTEND;VALUE=DATE:20261202" in ics
     assert all(len(line.encode("utf-8")) <= 75 for line in ics.split("\r\n"))   # RFC 5545 line length
+
+
+def test_case_moves_to_in_progress_after_motion_deadline(tmp_path):
+    make_db(tmp_path / "m.sqlite")
+    nov30 = date(2026, 11, 30)
+    counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), nov30,
+                                   datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc))
+    assert counts["in_progress"] == 1 and counts["open"] == 1          # Sutherland in progress; Wirring still open
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "In progress" in page
+    assert "Next: Replies on intervention motions due" in page and "December 3, 2026" in page and "in 3 days" in page
+    assert "Motions for leave to intervene closed November 16, 2026" in page
+    assert 'data-due="2026-12-03"' in page                              # recomputed in the browser
+    assert '<tr class="past"><td>November 16, 2026' in page
+    ics = (tmp_path / "site" / "calendar.ics").read_text(encoding="utf-8")
+    assert "scc-41818-intervener_factum" in ics                         # still on the calendar
+    data = json.loads((tmp_path / "site" / "cases.json").read_text(encoding="utf-8"))
+    assert [c["case_no"] for c in data["in_progress"]] == ["41818"]
 
 
 def test_html_is_escaped(tmp_path):
@@ -76,5 +98,31 @@ def test_empty_database(tmp_path):
     sqlite3.connect(tmp_path / "m.sqlite").close()
     db = sqlite3.connect(tmp_path / "m.sqlite"); run_monitor.ensure_schema(db); db.close()
     counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
-    assert counts == {"open": 0, "pending": 0, "closed": 0}
+    assert counts == {"open": 0, "pending": 0, "in_progress": 0, "closed": 0}
     assert "No Charter appeal is currently open" in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+
+
+def test_tracker_page_and_progress(tmp_path):
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_scc_tracker import SUTH_DEADLINES, SUTHERLAND  # noqa: E402
+    from scc_tracker import parse_parties, parse_proceedings
+
+    make_db(tmp_path / "m.sqlite")
+    db = sqlite3.connect(tmp_path / "m.sqlite")
+    run_monitor.save_tracking(db, "41818", {"proceedings": parse_proceedings(SUTHERLAND),
+                                            "parties": parse_parties(SUTHERLAND),
+                                            "deadlines": SUTH_DEADLINES}, today=date(2026, 11, 30))
+    db.commit()
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), date(2026, 11, 30),
+                          datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc))
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "Intervention motions closed" in page
+    assert "Interveners — 3 pending: Attorney General of Ontario; Criminal Lawyers&#x27; Association (Ontario)" in page
+    assert 'href="tracker.html"' in page
+    tracker = (tmp_path / "site" / "tracker.html").read_text(encoding="utf-8")
+    assert "Estate of Craig Sutherland v. Murphy" in tracker and "Docket history (4 entries)" in tracker
+    assert "Not tracked yet" in tracker                                  # cases whose docket was not re-read
+    assert (tmp_path / "site" / "style.css").exists()
+    data = json.loads((tmp_path / "site" / "cases.json").read_text(encoding="utf-8"))
+    suth = next(c for c in data["all_charter_appeals"] if c["case_no"] == "41818")
+    assert suth["stage"] == "motions_closed" and len(suth["interveners"]) == 3

@@ -1,7 +1,9 @@
 """Build the public Monitor website from data/monitor.sqlite.
 
-Writes three files to site/ (published by GitHub Pages):
+Writes these files to site/ (published by GitHub Pages):
   index.html    open Charter cases, their Charter issues and intervention deadlines
+  tracker.html  every Charter appeal followed so far: stage, interveners, hearing, judgment, docket history
+  style.css     shared styles
   calendar.ics  intervention deadlines, subscribable in Outlook / Google / Apple Calendar
   cases.json    the same data as open JSON
 
@@ -17,11 +19,86 @@ from pathlib import Path
 
 from alerts import KIND_LABELS
 from charter_tags import LABELS
+from scc_tracker import STAGE_LABELS
+
+CSS = """:root {
+  --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f24; --muted: #5d6270; --line: #e3e0d8;
+  --accent: #1f5c7a; --accent-soft: #e6f0f4; --soon: #a3341f; --soon-soft: #fbece8; --chip: #f1eee6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b; --surface: #1d2026; --text: #e8e6e1; --muted: #a2a6b0; --line: #2f333b;
+    --accent: #7fb8d4; --accent-soft: #1d3440; --soon: #f08a73; --soon-soft: #3a211b; --chip: #2a2e35;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header { border-bottom: 1px solid var(--line); padding: 40px 0 28px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(28px, 5vw, 38px);
+  line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }
+.lede { color: var(--muted); max-width: 640px; margin: 0 0 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.updated { color: var(--muted); font-size: 13px; margin-top: 14px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  margin: 36px 0 12px; font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.filters button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+  margin: 0 0 12px; }
+.case h3 { font-size: 18px; line-height: 1.35; margin: 0 0 4px; }
+.case h3 a { color: var(--text); text-decoration: none; }
+.case h3 a:hover { text-decoration: underline; }
+.meta { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+.issues { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { font-size: 13px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--text); }
+.chip-muted { background: var(--chip); color: var(--muted); }
+.deadline { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 10px 12px;
+  border-radius: 8px; background: var(--chip); }
+.deadline.soon { background: var(--soon-soft); }
+.deadline-label { grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); }
+.deadline-date { font-size: 20px; font-weight: 600; }
+.deadline-left { align-self: center; font-size: 14px; color: var(--muted); }
+.deadline.soon .deadline-left { color: var(--soon); font-weight: 600; }
+.deadline.closed .deadline-date { font-size: 16px; color: var(--muted); }
+details { margin-top: 10px; font-size: 14px; }
+summary { cursor: pointer; color: var(--accent); }
+table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { white-space: nowrap; padding-right: 16px; color: var(--muted); }
+.empty { color: var(--muted); }
+.note, .section-note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.section-note { margin: -4px 0 12px; }
+tr.past td { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.deadline.passed { background: var(--chip); }
+.deadline.passed .deadline-left { color: var(--muted); font-weight: 400; }
+.closed-list .case { opacity: 0.8; }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 48px; color: var(--muted); font-size: 14px; }
+footer p { margin: 0 0 10px; }
+@media (max-width: 520px) { .case { padding: 16px; } .deadline { grid-template-columns: 1fr; } }
+.progress {
+  margin-top: 10px; font-size: 14px; }
+.progress p { margin: 0 0 4px; }
+.stage { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--text); }
+.interveners { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+table.history td:first-child { white-space: nowrap; }
+table.history td { font-size: 13px; }
+"""
 
 REPO_URL = "https://github.com/Chong2026/A2J-Charter-Intervention-Accelerator"
 CLOSED_WINDOW_DAYS = 180
 PENDING_WINDOW_DAYS = 60
 CALENDAR_KINDS = ("intervention_motion", "intervener_factum")
+# In the calendar, cases stay listed while they have upcoming intervener deadlines.
 
 
 # ---------------------------------------------------------------------------
@@ -33,16 +110,27 @@ def clean_title(title: str) -> str:
 
 def load_cases(db) -> list[dict]:
     cols = {r[1] for r in db.execute("PRAGMA table_info(pending_cases)")}
-    tags_col = "charter_tags" if "charter_tags" in cols else "''"
+    col = lambda c: c if c in cols else "NULL"  # noqa: E731  (older databases lack the newer columns)
     rows = db.execute(
-        f"SELECT case_no, title, docket_url, granted_on, appeal_from, lower_court_citation, {tags_col} "
+        f"SELECT case_no, title, docket_url, granted_on, appeal_from, lower_court_citation, {col('charter_tags')}, "
+        f"{col('stage')}, {col('hearing_date')}, {col('judgment_date')}, {col('last_tracked')} "
         "FROM pending_cases WHERE is_charter = 1").fetchall()
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     cases = []
-    for case_no, title, url, granted, frm, lower, tags in rows:
+    for case_no, title, url, granted, frm, lower, tags, stage, hearing, judgment, tracked in rows:
         deadlines = [{"kind": k, "label": KIND_LABELS.get(k, k), "date": d} for k, d in db.execute(
             "SELECT kind, due_date FROM pending_deadlines WHERE case_no=? ORDER BY due_date", (case_no,))]
         motion = next((d["date"] for d in deadlines if d["kind"] == "intervention_motion"), None)
+        parties = (db.execute("SELECT name, status FROM case_parties WHERE case_no=? AND role='Intervener'",
+                              (case_no,)).fetchall() if "case_parties" in tables else [])
+        events = ([{"date": d, "text": t} for d, t in db.execute(
+            "SELECT date, text FROM case_events WHERE case_no=? ORDER BY seq", (case_no,))]
+            if "case_events" in tables else [])
         cases.append({
+            "stage": stage, "stage_label": STAGE_LABELS.get(stage or "", ""),
+            "hearing_date": hearing, "judgment_date": judgment, "last_tracked": tracked,
+            "interveners": [{"name": n, "status": st or ""} for n, st in parties],
+            "proceedings": events,
             "case_no": case_no, "title": clean_title(title), "docket_url": url,
             "leave_granted": granted, "appeal_from": frm, "lower_court": lower,
             "charter_issues": [t for t in (tags or "").split(" | ") if t],
@@ -51,22 +139,39 @@ def load_cases(db) -> list[dict]:
     return cases
 
 
-def split_cases(cases: list[dict], today: date):
-    """-> (open, pending, closed). open: motion deadline today or later. pending: no schedule yet."""
+def next_step(c: dict, today: date):
+    """The first scheduled step on or after today, or None."""
     iso = today.isoformat()
-    open_, pending, closed = [], [], []
+    return next((d for d in c["deadlines"] if d["date"] >= iso), None)
+
+
+def split_cases(cases: list[dict], today: date):
+    """-> (open, pending, in_progress, closed).
+
+    open:        motion for leave to intervene still due (today or later)
+    pending:     leave recently granted, Registrar's schedule not posted yet
+    in_progress: intervention motions closed, but later steps (responses, factums...) still ahead
+    closed:      every scheduled step has passed, within the last CLOSED_WINDOW_DAYS
+    """
+    iso = today.isoformat()
+    open_, pending, in_progress, closed = [], [], [], []
     for c in cases:
         m = c["intervention_motion_deadline"]
+        last = c["deadlines"][-1]["date"] if c["deadlines"] else None
         if m and m >= iso:
             open_.append(c)
-        elif not m and c["leave_granted"] and c["leave_granted"] >= (today - timedelta(days=PENDING_WINDOW_DAYS)).isoformat():
-            pending.append(c)
-        elif m and m >= (today - timedelta(days=CLOSED_WINDOW_DAYS)).isoformat():
+        elif not c["deadlines"]:
+            if c["leave_granted"] and c["leave_granted"] >= (today - timedelta(days=PENDING_WINDOW_DAYS)).isoformat():
+                pending.append(c)
+        elif next_step(c, today):
+            in_progress.append(c)
+        elif last >= (today - timedelta(days=CLOSED_WINDOW_DAYS)).isoformat():
             closed.append(c)
     open_.sort(key=lambda c: c["intervention_motion_deadline"])
     pending.sort(key=lambda c: c["leave_granted"], reverse=True)
-    closed.sort(key=lambda c: c["intervention_motion_deadline"], reverse=True)
-    return open_, pending, closed
+    in_progress.sort(key=lambda c: next_step(c, today)["date"])
+    closed.sort(key=lambda c: c["deadlines"][-1]["date"], reverse=True)
+    return open_, pending, in_progress, closed
 
 
 # ---------------------------------------------------------------------------
@@ -147,14 +252,31 @@ def _section_keys(tags: list[str]) -> str:
     return " ".join(sorted(keys))
 
 
+def _when(iso: str, today: date) -> str:
+    days = (date.fromisoformat(iso) - today).days
+    if days == 0:
+        return "today"
+    if days > 0:
+        return f"in {days} day{'s' if days != 1 else ''}"
+    return f"{-days} day{'s' if days != -1 else ''} ago"
+
+
 def _card(c: dict, today: date, state: str) -> str:
     m = c["intervention_motion_deadline"]
     if state == "open":
         days = (date.fromisoformat(m) - today).days
         urgency = "soon" if days <= 30 else ""
-        when = "today" if days == 0 else f"in {days} day{'s' if days != 1 else ''}"
-        key = (f'<div class="deadline {urgency}"><span class="deadline-label">Motion for leave to intervene due</span>'
-               f'<span class="deadline-date">{_esc(_nice_date(m))}</span><span class="deadline-left">{when}</span></div>')
+        # data-due lets the page recompute "in N days" in the reader's browser, so a page
+        # built a few days ago never shows a stale countdown.
+        key = (f'<div class="deadline {urgency}" data-due="{_esc(m)}"><span class="deadline-label">Motion for leave to intervene due</span>'
+               f'<span class="deadline-date">{_esc(_nice_date(m))}</span><span class="deadline-left">{_when(m, today)}</span></div>')
+    elif state == "in_progress":
+        nxt = next_step(c, today)
+        key = (f'<div class="deadline" data-due="{_esc(nxt["date"])}"><span class="deadline-label">Next: {_esc(nxt["label"])}</span>'
+               f'<span class="deadline-date">{_esc(_nice_date(nxt["date"]))}</span>'
+               f'<span class="deadline-left">{_when(nxt["date"], today)}</span></div>')
+        if m:
+            key += f'<p class="note">Motions for leave to intervene closed {_esc(_nice_date(m))}.</p>'
     elif state == "pending":
         key = ('<div class="deadline"><span class="deadline-label">Intervention deadline</span>'
                '<span class="deadline-date">Not yet set</span>'
@@ -162,9 +284,13 @@ def _card(c: dict, today: date, state: str) -> str:
     else:
         key = (f'<div class="deadline closed"><span class="deadline-label">Intervention motion deadline passed</span>'
                f'<span class="deadline-date">{_esc(_nice_date(m))}</span></div>')
-    rows = "".join(f"<tr><td>{_esc(_nice_date(d['date']))}</td><td>{_esc(d['label'])}</td></tr>" for d in c["deadlines"])
-    schedule = (f'<details><summary>Full schedule</summary><table><tbody>{rows}</tbody></table></details>'
-                if rows else "")
+    iso = today.isoformat()
+    rows = "".join(
+        f"<tr class=\"{'past' if d['date'] < iso else ''}\"><td>{_esc(_nice_date(d['date']))}</td>"
+        f"<td>{_esc(d['label'])}</td></tr>" for d in c["deadlines"])
+    schedule = (f'<details{" open" if state == "in_progress" else ""}><summary>Full schedule</summary>'
+                f'<table><tbody>{rows}</tbody></table></details>' if rows else "")
+    progress = _progress(c, today)
     meta = [f"SCC No. {_esc(c['case_no'])}", f"From {_esc(c['appeal_from'])}" if c["appeal_from"] else "",
             f"Leave granted {_esc(_nice_date(c['leave_granted']))}" if c["leave_granted"] else "",
             _esc(c["lower_court"]) if c["lower_court"] else ""]
@@ -174,12 +300,87 @@ def _card(c: dict, today: date, state: str) -> str:
       <p class="meta">{' · '.join(x for x in meta if x)}</p>
       <div class="issues">{_issue_chips(c['charter_issues'])}</div>
       {key}
+      {progress}
       {schedule}
     </article>"""
 
 
+def _interveners_text(c: dict) -> str:
+    groups = {}
+    for i in c.get("interveners", []):
+        groups.setdefault(i["status"] or "Listed", []).append(i["name"])
+    order = ["Active", "Granted", "Pending", "Listed"]
+    names = {"Active": "granted", "Granted": "granted", "Pending": "pending", "Listed": "listed"}
+    parts = []
+    for st in order + sorted(k for k in groups if k not in order):
+        if st in groups:
+            parts.append(f"{len(groups[st])} {names.get(st, st.lower())}: " + "; ".join(groups[st]))
+    return " · ".join(parts)
+
+
+def _progress(c: dict, today: date) -> str:
+    """Stage, hearing and interveners as last read from the docket (empty until the case is tracked)."""
+    if not c.get("stage"):
+        return ""
+    bits = [f'<span class="stage">{_esc(c["stage_label"])}</span>']
+    if c.get("judgment_date"):
+        bits.append(f"Judgment {_esc(_nice_date(c['judgment_date']))}")
+    elif c.get("hearing_date"):
+        verb = "Heard" if c["hearing_date"] <= today.isoformat() else "Hearing"
+        bits.append(f"{verb} {_esc(_nice_date(c['hearing_date']))}")
+    inter = _interveners_text(c)
+    line2 = f'<p class="interveners">Interveners — {_esc(inter)}</p>' if inter else ""
+    return f'<div class="progress"><p>{" · ".join(bits)}</p>{line2}</div>'
+
+
+def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
+    """tracker.html: every Charter appeal the Monitor has seen, with its stage and full docket history."""
+    rows_html = []
+    ordered = sorted(cases, key=lambda c: c["leave_granted"] or "", reverse=True)
+    for c in ordered:
+        events = "".join(f"<tr><td>{_esc(e['date'])}</td><td>{_esc(e['text'])}</td></tr>"
+                         for e in reversed(c.get("proceedings") or []))
+        history = (f'<details><summary>Docket history ({len(c["proceedings"])} entries)</summary>'
+                   f'<table class="history"><tbody>{events}</tbody></table></details>') if events else \
+            '<p class="note">Docket history not read yet.</p>'
+        when = ""
+        if c.get("judgment_date"):
+            when = f"Judgment {_nice_date(c['judgment_date'])}"
+        elif c.get("hearing_date"):
+            when = f"Hearing {_nice_date(c['hearing_date'])}"
+        else:
+            nxt = next_step(c, today)
+            when = f"Next: {nxt['label']}, {_nice_date(nxt['date'])}" if nxt else ""
+        rows_html.append(f"""
+    <article class="case">
+      <h3><a href="{_esc(c['docket_url'])}">{_esc(c['title'])}</a></h3>
+      <p class="meta">SCC No. {_esc(c['case_no'])} · Leave granted {_esc(_nice_date(c['leave_granted']))}
+        {(' · ' + _esc(c['lower_court'])) if c.get('lower_court') else ''}</p>
+      <div class="issues">{_issue_chips(c['charter_issues'])}</div>
+      <p><span class="stage">{_esc(c.get('stage_label') or 'Not tracked yet')}</span>{(' · ' + _esc(when)) if when else ''}</p>
+      {f'<p class="interveners">Interveners — {_esc(_interveners_text(c))}</p>' if _interveners_text(c) else ''}
+      {history}
+    </article>""")
+    body = "".join(rows_html) or '<p class="empty">No Charter appeals tracked yet.</p>'
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charter Appeal Tracker</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap">
+  <h1>Charter Appeal Tracker</h1>
+  <p class="lede">Every Charter appeal the Monitor has followed since leave was granted: its stage, interveners,
+    hearing and judgment, and the full list of proceedings from the SCC docket.</p>
+  <div class="actions"><a class="btn" href="index.html">Back to open cases</a><a class="btn" href="cases.json">Data (JSON)</a></div>
+  <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))} · each docket re-read about once a week until judgment</p>
+</div></header>
+<main class="wrap">{body}</main>
+</body></html>
+"""
+
+
 def build_html(cases: list[dict], today: date, now: datetime) -> str:
-    open_, pending, closed = split_cases(cases, today)
+    open_, pending, in_progress, closed = split_cases(cases, today)
     shown = open_ + pending
     sections = sorted({k for c in shown for k in _section_keys(c["charter_issues"]).split()},
                       key=lambda k: int(k[1:]))
@@ -187,6 +388,7 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
     open_html = "".join(_card(c, today, "open") for c in open_) or \
         '<p class="empty">No Charter appeal is currently open for intervention motions.</p>'
     pending_html = "".join(_card(c, today, "pending") for c in pending)
+    progress_html = "".join(_card(c, today, "in_progress") for c in in_progress)
     closed_html = "".join(_card(c, today, "closed") for c in closed)
     updated = _nice_date(now.date().isoformat())
     return f"""<!doctype html>
@@ -197,65 +399,7 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
 <title>SCC Charter Intervention Monitor</title>
 <meta name="description" content="Supreme Court of Canada Charter appeals open for intervention, with deadlines.">
 <style>
-:root {{
-  --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f24; --muted: #5d6270; --line: #e3e0d8;
-  --accent: #1f5c7a; --accent-soft: #e6f0f4; --soon: #a3341f; --soon-soft: #fbece8; --chip: #f1eee6;
-}}
-@media (prefers-color-scheme: dark) {{
-  :root {{
-    --bg: #15171b; --surface: #1d2026; --text: #e8e6e1; --muted: #a2a6b0; --line: #2f333b;
-    --accent: #7fb8d4; --accent-soft: #1d3440; --soon: #f08a73; --soon-soft: #3a211b; --chip: #2a2e35;
-  }}
-}}
-* {{ box-sizing: border-box; }}
-body {{ margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }}
-a {{ color: var(--accent); }}
-.wrap {{ max-width: 860px; margin: 0 auto; padding: 0 16px; }}
-header {{ border-bottom: 1px solid var(--line); padding: 40px 0 28px; }}
-h1 {{ font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(28px, 5vw, 38px);
-  line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }}
-.lede {{ color: var(--muted); max-width: 640px; margin: 0 0 18px; }}
-.actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
-.btn {{ display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px;
-  background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }}
-.btn.primary {{ background: var(--accent); border-color: var(--accent); color: var(--bg); }}
-.updated {{ color: var(--muted); font-size: 13px; margin-top: 14px; }}
-h2 {{ font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
-  margin: 36px 0 12px; font-weight: 600; }}
-.filters {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }}
-.filters button {{ font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--text); }}
-.filters button[aria-pressed="true"] {{ background: var(--accent); border-color: var(--accent); color: var(--bg); }}
-.case {{ background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
-  margin: 0 0 12px; }}
-.case h3 {{ font-size: 18px; line-height: 1.35; margin: 0 0 4px; }}
-.case h3 a {{ color: var(--text); text-decoration: none; }}
-.case h3 a:hover {{ text-decoration: underline; }}
-.meta {{ color: var(--muted); font-size: 14px; margin: 0 0 10px; }}
-.issues {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }}
-.chip {{ font-size: 13px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--text); }}
-.chip-muted {{ background: var(--chip); color: var(--muted); }}
-.deadline {{ display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 10px 12px;
-  border-radius: 8px; background: var(--chip); }}
-.deadline.soon {{ background: var(--soon-soft); }}
-.deadline-label {{ grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); }}
-.deadline-date {{ font-size: 20px; font-weight: 600; }}
-.deadline-left {{ align-self: center; font-size: 14px; color: var(--muted); }}
-.deadline.soon .deadline-left {{ color: var(--soon); font-weight: 600; }}
-.deadline.closed .deadline-date {{ font-size: 16px; color: var(--muted); }}
-details {{ margin-top: 10px; font-size: 14px; }}
-summary {{ cursor: pointer; color: var(--accent); }}
-table {{ border-collapse: collapse; margin-top: 8px; width: 100%; }}
-td {{ padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }}
-td:first-child {{ white-space: nowrap; padding-right: 16px; color: var(--muted); }}
-.empty {{ color: var(--muted); }}
-.closed-list .case {{ opacity: 0.8; }}
-footer {{ border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 48px; color: var(--muted); font-size: 14px; }}
-footer p {{ margin: 0 0 10px; }}
-@media (max-width: 520px) {{ .case {{ padding: 16px; }} .deadline {{ grid-template-columns: 1fr; }} }}
-</style>
+{CSS}</style>
 </head>
 <body>
 <header>
@@ -266,21 +410,23 @@ footer p {{ margin: 0 0 10px; }}
       a community's perspective to the Court.</p>
     <div class="actions">
       <a class="btn primary" href="calendar.ics">Add deadlines to your calendar</a>
+      <a class="btn" href="tracker.html">All Charter appeals</a>
       <a class="btn" href="cases.json">Data (JSON)</a>
       <a class="btn" href="{REPO_URL}">Source code</a>
     </div>
-    <p class="updated">Updated {_esc(updated)} · checked weekly against the SCC's leave decisions</p>
+    <p class="updated">Updated {_esc(updated)} · checked daily against the SCC's leave decisions</p>
   </div>
 </header>
 <main class="wrap">
   <h2>Open for intervention</h2>
   {f'<div class="filters" role="group" aria-label="Filter by Charter section"><button type="button" data-filter="" aria-pressed="true">All</button>{filters}</div>' if filters else ''}
   <div id="open-list">{open_html}{pending_html}</div>
+  {f'<h2>In progress</h2><p class="section-note">The window to seek leave to intervene has closed; these appeals are still moving towards a hearing.</p><div>{progress_html}</div>' if progress_html else ''}
   {f'<h2>Recently closed</h2><div class="closed-list">{closed_html}</div>' if closed_html else ''}
 </main>
 <footer>
   <div class="wrap">
-    <p><strong>How this works.</strong> Each week the Monitor reads the SCC's public feed of leave decisions,
+    <p><strong>How this works.</strong> Each day the Monitor reads the SCC's public feed of leave decisions,
       keeps the applications that were granted, and flags Charter cases from the subject keywords the
       Registry assigns to each docket (96.7% accurate on a hand-checked sample of 60 dockets).
       Deadlines come from the Registrar's scheduling letter on the docket.</p>
@@ -293,6 +439,20 @@ footer p {{ margin: 0 0 10px; }}
   </div>
 </footer>
 <script>
+(function () {{
+  // Recompute countdowns against the reader's own date (Toronto time), so they stay right
+  // even if the page has not been rebuilt for a few days.
+  var parts = new Intl.DateTimeFormat('en-CA', {{ timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }}).format(new Date());
+  var today = Date.parse(parts + 'T00:00:00Z');
+  document.querySelectorAll('[data-due]').forEach(function (el) {{
+    var days = Math.round((Date.parse(el.getAttribute('data-due') + 'T00:00:00Z') - today) / 86400000);
+    var out = el.querySelector('.deadline-left');
+    if (!out) return;
+    out.textContent = days === 0 ? 'today' : days > 0 ? 'in ' + days + ' day' + (days === 1 ? '' : 's')
+                                          : (-days) + ' day' + (days === -1 ? '' : 's') + ' ago';
+    if (days < 0) {{ el.classList.remove('soon'); el.classList.add('passed'); }}
+  }});
+}})();
 (function () {{
   var buttons = document.querySelectorAll('.filters button');
   buttons.forEach(function (b) {{
@@ -317,17 +477,20 @@ def build_site(db_path: str, out_dir: str, today: date | None = None, now: datet
     today = today or now.date()
     db = sqlite3.connect(db_path)
     cases = load_cases(db)
-    open_, pending, closed = split_cases(cases, today)
+    open_, pending, in_progress, closed = split_cases(cases, today)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(build_html(cases, today, now), encoding="utf-8")
-    (out / "calendar.ics").write_text(build_ics(open_ + pending, now), encoding="utf-8", newline="")
+    (out / "calendar.ics").write_text(build_ics(open_ + pending + in_progress, now), encoding="utf-8", newline="")
     (out / "cases.json").write_text(json.dumps({
         "generated": now.isoformat(timespec="seconds"), "source": REPO_URL,
-        "open": open_, "schedule_pending": pending, "recently_closed": closed,
+        "open": open_, "schedule_pending": pending, "in_progress": in_progress, "recently_closed": closed,
+        "all_charter_appeals": sorted(cases, key=lambda c: c["leave_granted"] or "", reverse=True),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "style.css").write_text(CSS, encoding="utf-8")
+    (out / "tracker.html").write_text(build_tracker_html(cases, today, now), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    return {"open": len(open_), "pending": len(pending), "closed": len(closed)}
+    return {"open": len(open_), "pending": len(pending), "in_progress": len(in_progress), "closed": len(closed)}
 
 
 def main():
@@ -337,7 +500,7 @@ def main():
     args = ap.parse_args()
     counts = build_site(args.db, args.out)
     print(f"Built {args.out}/: {counts['open']} open, {counts['pending']} awaiting schedule, "
-          f"{counts['closed']} recently closed.")
+          f"{counts['in_progress']} in progress, {counts['closed']} recently closed.")
 
 
 if __name__ == "__main__":

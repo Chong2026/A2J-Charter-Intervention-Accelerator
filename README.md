@@ -41,7 +41,11 @@ legal clinics find pro bono constitutional lawyers and vice versa.
   built by `build_site.py` and hosted on GitHub Pages.
 - Checks its own health each run: if the SCC feed or pages change in a way that
   could make it miss cases, it emails a warning and the run shows as failed.
-- Runs weekly on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
+- Follows every Charter appeal after leave is granted: about once a week it re-reads
+  the docket and records the full list of proceedings, the interveners and their status,
+  the hearing date and the judgment (`scc_tracker.py`). The public site shows each
+  appeal's next step and stage, and `tracker.html` lists every appeal followed so far.
+- Runs daily on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
   an alert for each new Charter case. Alerts currently go to the maintainer only;
   subscriber sign-up is planned.
 

@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
+from scc_tracker import parse_parties, parse_proceedings, summarise
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
 from alerts import format_alert_email, send_email
@@ -34,6 +35,8 @@ PAUSE_SECONDS = 1.0
 FEED_STALE_DAYS = 60       # newest leave decision in the feed older than this -> feed may be stuck
 SCHEDULE_GRACE_DAYS = 21   # granted case with no Registrar schedule after this long -> parser may be broken
 HEALTH_WINDOW_DAYS = 90    # only check cases granted within this many days
+TRACK_EVERY_DAYS = 7       # re-read each undecided Charter appeal's docket this often
+TRACK_MAX_PER_RUN = 20     # be polite to the SCC: at most this many docket pages per run
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pending_cases (
@@ -50,7 +53,16 @@ CREATE TABLE IF NOT EXISTS pending_deadlines (
     case_no TEXT NOT NULL, kind TEXT NOT NULL, due_date TEXT NOT NULL, raw_text TEXT,
     PRIMARY KEY (case_no, kind)
 );
+CREATE TABLE IF NOT EXISTS case_events (
+    case_no TEXT NOT NULL, seq INTEGER NOT NULL, date TEXT NOT NULL, text TEXT NOT NULL,
+    PRIMARY KEY (case_no, seq)
+);
+CREATE TABLE IF NOT EXISTS case_parties (
+    case_no TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL, status TEXT,
+    PRIMARY KEY (case_no, name, role)
+);
 """
+TRACK_COLUMNS = {"stage": "TEXT", "hearing_date": "TEXT", "judgment_date": "TEXT", "last_tracked": "TEXT"}
 TAG_SEP = " | "
 
 
@@ -60,6 +72,9 @@ def ensure_schema(db):
     cols = {r[1] for r in db.execute("PRAGMA table_info(pending_cases)")}
     if "charter_tags" not in cols:
         db.execute("ALTER TABLE pending_cases ADD COLUMN charter_tags TEXT")
+    for col, typ in TRACK_COLUMNS.items():
+        if col not in cols:
+            db.execute(f"ALTER TABLE pending_cases ADD COLUMN {col} {typ}")
     db.commit()
 
 
@@ -152,7 +167,8 @@ def fetch_docket(fetcher: Fetcher, case_no: str) -> dict:
     keywords, summary = parse_keywords_summary(lines)
     is_charter, basis = classify_charter(keywords, summary)
     return {"keywords": keywords, "summary": summary, "is_charter": is_charter,
-            "charter_basis": basis, "deadlines": parse_schedule(lines)}
+            "charter_basis": basis, "deadlines": parse_schedule(lines),
+            "proceedings": parse_proceedings(lines), "parties": parse_parties(lines)}
 
 
 def save_docket(db, case_no: str, d: dict):
@@ -165,6 +181,47 @@ def save_docket(db, case_no: str, d: dict):
     db.executemany(
         "INSERT INTO pending_deadlines (case_no, kind, due_date, raw_text) VALUES (?,?,?,?)",
         [(case_no, x["kind"], x["due_date"], x["raw_text"]) for x in d["deadlines"]])
+    save_tracking(db, case_no, d)
+
+
+def save_tracking(db, case_no: str, d: dict, today: date | None = None):
+    """Store the docket's full list of proceedings and parties, and the derived stage."""
+    if not d.get("proceedings") and not d.get("parties"):
+        return  # nothing read (e.g. a test page); keep what we had
+    db.execute("DELETE FROM case_events WHERE case_no=?", (case_no,))
+    db.executemany("INSERT INTO case_events (case_no, seq, date, text) VALUES (?,?,?,?)",
+                   [(case_no, i, e["date"], e["text"]) for i, e in enumerate(d["proceedings"])])
+    db.execute("DELETE FROM case_parties WHERE case_no=?", (case_no,))
+    db.executemany("INSERT OR REPLACE INTO case_parties (case_no, name, role, status) VALUES (?,?,?,?)",
+                   [(case_no, p["name"], p["role"], p["status"]) for p in d["parties"]])
+    sm = summarise(d["proceedings"], d["parties"], d["deadlines"], (today or date.today()).isoformat())
+    db.execute("UPDATE pending_cases SET stage=?, hearing_date=?, judgment_date=?, last_tracked=? WHERE case_no=?",
+               (sm["stage"], sm["hearing_date"], sm["judgment_date"],
+                datetime.now().isoformat(timespec="seconds"), case_no))
+
+
+def track_charter_cases(db, fetcher: Fetcher, health: Health | None = None, today: date | None = None) -> int:
+    """Re-read the docket of every undecided Charter appeal about once a week.
+
+    This keeps each case's schedule, interveners, hearing date and judgment up to date
+    after the intervention window closes. Returns the number of dockets read.
+    """
+    health = health or Health()
+    today = today or date.today()
+    stale = (datetime.combine(today, datetime.min.time()) - timedelta(days=TRACK_EVERY_DAYS)).isoformat()
+    rows = db.execute(
+        "SELECT case_no FROM pending_cases WHERE is_charter = 1 AND (stage IS NULL OR stage != 'decided') "
+        "AND (last_tracked IS NULL OR last_tracked < ?) ORDER BY last_tracked IS NOT NULL, last_tracked "
+        "LIMIT ?", (stale, TRACK_MAX_PER_RUN)).fetchall()
+    for (case_no,) in rows:
+        d = fetch_docket(fetcher, case_no)
+        if not d["proceedings"]:
+            health.warn(f"Case {case_no}: could not read the docket's list of proceedings, so its progress "
+                        f"(interveners, hearing, judgment) is not being tracked: {DOCKET_URL.format(case_no)}")
+        save_docket(db, case_no, d)
+        db.commit()
+        print(f"  > tracked {case_no}: {db.execute('SELECT stage FROM pending_cases WHERE case_no=?', (case_no,)).fetchone()[0]}")
+    return len(rows)
 
 
 def process_new_grants(db, fetcher: Fetcher, health: Health | None = None) -> int:
@@ -364,6 +421,7 @@ def main():
     try:
         process_new_grants(db, fetcher, health)
         refresh_recent(db, fetcher)
+        track_charter_cases(db, fetcher, health)
         retag_all(db)
         check_stored_cases(db, health, date.today())
         maybe_send_alerts(db)

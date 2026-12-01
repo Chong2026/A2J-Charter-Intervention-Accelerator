@@ -2,9 +2,11 @@ name: Weekly Charter Intervention Monitor
 
 on:
   schedule:
-    # 14:00 UTC every Monday = 9-10am Toronto time (varies with daylight saving).
+    # Daily at 12:37 UTC (about 7:37-8:37am Toronto). GitHub delays or skips scheduled runs
+    # at busy times, especially on the hour, so this uses an odd minute and runs every day:
+    # a missed run is caught up the next day. Running daily is harmless; nothing is re-sent.
     # Cron syntax: minute hour day-of-month month day-of-week
-    - cron: "0 14 * * 1"
+    - cron: "37 12 * * *"
   # Lets you trigger a run manually from the Actions tab, to test without waiting for Monday.
   workflow_dispatch: {}
 
@@ -73,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_first.outputs.page_url }}
     steps:
       - name: Check out the latest commit (including the bot's database update)
         uses: actions/checkout@v4
@@ -92,5 +94,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # GitHub Pages occasionally fails to find the artifact just uploaded ("No artifacts named
+      # github-pages were found"), which is what left the site stuck on November 16, 2026.
+      # Try once, wait a minute, and try again before giving up.
+      - id: deploy_first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying the deployment
+        if: steps.deploy_first.outcome == 'failure'
+        run: sleep 60
       - id: deploy
+        if: steps.deploy_first.outcome == 'failure'
         uses: actions/deploy-pages@v4
