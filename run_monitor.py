@@ -21,7 +21,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
-from scc_tracker import parse_parties, parse_proceedings, summarise
+from scc_tracker import parse_counsel, parse_parties, parse_proceedings, summarise
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
 from alerts import format_alert_email, send_email
@@ -57,12 +57,21 @@ CREATE TABLE IF NOT EXISTS case_events (
     case_no TEXT NOT NULL, seq INTEGER NOT NULL, date TEXT NOT NULL, text TEXT NOT NULL,
     PRIMARY KEY (case_no, seq)
 );
+CREATE TABLE IF NOT EXISTS case_counsel (
+    case_no TEXT NOT NULL, seq INTEGER NOT NULL, party TEXT NOT NULL, role TEXT NOT NULL,
+    names TEXT NOT NULL, firm TEXT, city TEXT,
+    PRIMARY KEY (case_no, seq)
+);
 CREATE TABLE IF NOT EXISTS case_parties (
     case_no TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL, status TEXT,
     PRIMARY KEY (case_no, name, role)
 );
 """
-TRACK_COLUMNS = {"stage": "TEXT", "hearing_date": "TEXT", "judgment_date": "TEXT", "last_tracked": "TEXT"}
+TRACK_COLUMNS = {"stage": "TEXT", "hearing_date": "TEXT", "judgment_date": "TEXT", "last_tracked": "TEXT",
+                 "tracked_version": "INTEGER"}
+# Bump when the tracker starts reading something new from dockets (2 = counsel and agents),
+# so every case is re-read once on the next run instead of waiting a week.
+TRACK_VERSION = 2
 TAG_SEP = " | "
 
 
@@ -168,7 +177,8 @@ def fetch_docket(fetcher: Fetcher, case_no: str) -> dict:
     is_charter, basis = classify_charter(keywords, summary)
     return {"keywords": keywords, "summary": summary, "is_charter": is_charter,
             "charter_basis": basis, "deadlines": parse_schedule(lines),
-            "proceedings": parse_proceedings(lines), "parties": parse_parties(lines)}
+            "proceedings": parse_proceedings(lines), "parties": parse_parties(lines),
+            "counsel": parse_counsel(lines)}
 
 
 def save_docket(db, case_no: str, d: dict):
@@ -194,10 +204,17 @@ def save_tracking(db, case_no: str, d: dict, today: date | None = None):
     db.execute("DELETE FROM case_parties WHERE case_no=?", (case_no,))
     db.executemany("INSERT OR REPLACE INTO case_parties (case_no, name, role, status) VALUES (?,?,?,?)",
                    [(case_no, p["name"], p["role"], p["status"]) for p in d["parties"]])
+    if "counsel" in d:
+        db.execute("DELETE FROM case_counsel WHERE case_no=?", (case_no,))
+        db.executemany(
+            "INSERT INTO case_counsel (case_no, seq, party, role, names, firm, city) VALUES (?,?,?,?,?,?,?)",
+            [(case_no, i, c["party"], c["role"], " | ".join(c["names"]), c["firm"], c["city"])
+             for i, c in enumerate(d["counsel"])])
     sm = summarise(d["proceedings"], d["parties"], d["deadlines"], (today or date.today()).isoformat())
-    db.execute("UPDATE pending_cases SET stage=?, hearing_date=?, judgment_date=?, last_tracked=? WHERE case_no=?",
+    db.execute("UPDATE pending_cases SET stage=?, hearing_date=?, judgment_date=?, last_tracked=?, tracked_version=? "
+               "WHERE case_no=?",
                (sm["stage"], sm["hearing_date"], sm["judgment_date"],
-                datetime.now().isoformat(timespec="seconds"), case_no))
+                datetime.now().isoformat(timespec="seconds"), TRACK_VERSION, case_no))
 
 
 def track_charter_cases(db, fetcher: Fetcher, health: Health | None = None, today: date | None = None) -> int:
@@ -211,8 +228,8 @@ def track_charter_cases(db, fetcher: Fetcher, health: Health | None = None, toda
     stale = (datetime.combine(today, datetime.min.time()) - timedelta(days=TRACK_EVERY_DAYS)).isoformat()
     rows = db.execute(
         "SELECT case_no FROM pending_cases WHERE is_charter = 1 AND (stage IS NULL OR stage != 'decided') "
-        "AND (last_tracked IS NULL OR last_tracked < ?) ORDER BY last_tracked IS NOT NULL, last_tracked "
-        "LIMIT ?", (stale, TRACK_MAX_PER_RUN)).fetchall()
+        "AND (last_tracked IS NULL OR last_tracked < ? OR COALESCE(tracked_version, 1) < ?) "
+        "ORDER BY last_tracked IS NOT NULL, last_tracked LIMIT ?", (stale, TRACK_VERSION, TRACK_MAX_PER_RUN)).fetchall()
     for (case_no,) in rows:
         d = fetch_docket(fetcher, case_no)
         if not d["proceedings"]:

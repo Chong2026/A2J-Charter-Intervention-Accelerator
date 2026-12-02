@@ -80,8 +80,54 @@ def parse_parties(lines: list[str]) -> list[dict]:
             status = body[i + 1] if i + 1 < len(body) and body[i + 1] in STATUSES else ""
             role = ln[:-1] if ln.endswith("s") else ln          # Interveners -> Intervener
             role = "Intervener" if role == "Intervenor" else role
-            out.append({"name": name, "role": role, "status": status})
+            out.append({"name": name.strip().rstrip(",;"), "role": role, "status": status})
     return out
+
+
+_PROVINCES = ("Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland and Labrador|Nova Scotia|"
+              "Ontario|Prince Edward Island|Quebec|Québec|Saskatchewan|Northwest Territories|Nunavut|Yukon")
+_CITY = re.compile(rf"^(.+?),\s*(?:{_PROVINCES})\b")
+_CONTACT = re.compile(r"^(?:Telephone|Tel\.?|FAX|Fax|Email|E-mail|Courriel|Téléphone|Télécopieur)\s*:", re.I)
+
+
+def parse_counsel(lines: list[str]) -> list[dict]:
+    """Counsel and agents per party from the docket's Counsel section.
+
+    Returns [{"party", "role" ("Counsel"/"Agent"), "names": [...], "firm", "city"}].
+    Telephone, fax and e-mail lines are deliberately not kept: the site links to the
+    SCC docket for contact details instead of republishing them.
+    """
+    start = next((i for i, ln in enumerate(lines) if ln.startswith("Party: ")), None)
+    if start is None:
+        return []
+    out, party, cur, mode = [], None, None, None
+    for ln in lines[start:]:
+        if ln in ("Summary", "Keywords", "Filed documents", "Webcasts", "Lower court rulings"):
+            break
+        if ln.startswith("Party: "):
+            party, cur, mode = ln[len("Party: "):].strip(), None, None
+            continue
+        if party is None:
+            continue
+        if ln in ("Counsel", "Agent"):
+            cur = {"party": party, "role": ln, "names": [], "firm": "", "city": ""}
+            out.append(cur)
+            mode = "role"
+        elif cur is None:
+            continue
+        elif ln in ("Name", "Names"):
+            mode = "names"
+        elif ln == "Contact information":
+            mode = "firm"
+        elif mode == "names":
+            cur["names"].append(ln)
+        elif mode == "firm":
+            cur["firm"], mode = ln, "address"
+        elif mode == "address" and not cur["city"] and not _CONTACT.match(ln):
+            m = _CITY.match(ln)
+            if m:
+                cur["city"] = m.group(1).strip()
+    return [c for c in out if c["names"]]
 
 
 def summarise(proceedings: list[dict], parties: list[dict], deadlines: list[dict], today_iso: str) -> dict:
@@ -91,6 +137,10 @@ def summarise(proceedings: list[dict], parties: list[dict], deadlines: list[dict
     """
     hearing = judgment = None
     reserved = interveners_decided = False
+    # Motions to intervene can also be decided at the leave stage; only orders made after
+    # leave was granted are about intervening in the appeal itself.
+    leave_date = next((e["date"] for e in proceedings
+                       if "Judgment of the Court on the application for leave to appeal" in e["text"]), "")
     for e in proceedings:
         t = e["text"]
         m = re.search(rf"Appeal hearing scheduled,\s*{_ISO}", t)
@@ -104,7 +154,8 @@ def summarise(proceedings: list[dict], parties: list[dict], deadlines: list[dict
             reserved = True
         if re.search(r"Judgment on the appeal rendered|Judgment on appeal and notice of deposit", t):
             judgment = judgment or e["date"]
-        if re.search(r"Order on motion for leave to intervene|Decision on the motion for leave to intervene", t):
+        if (re.search(r"Order on motion for leave to intervene|Decision on (?:the )?motion for leave to intervene", t)
+                and e["date"] > leave_date):
             interveners_decided = True
 
     interveners = [p for p in parties if p["role"] == "Intervener"]

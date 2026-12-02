@@ -117,7 +117,9 @@ def test_tracker_page_and_progress(tmp_path):
                           datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc))
     page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     assert "Intervention motions closed" in page
-    assert "Interveners — 3 pending: Attorney General of Ontario; Criminal Lawyers&#x27; Association (Ontario)" in page
+    assert "Interveners and counsel — 3 pending: Attorney General of Ontario; Criminal Lawyers&#x27; Association (Ontario)" in page
+    assert 'href="https://www.scc-csc.ca/cases-dossiers/search-recherche/41818/" title="Open the SCC docket">SCC No. 41818' in page
+    assert "Hearing date not set yet" in page and "hearings-audiences/scheduled-prevues" in page
     assert 'href="tracker.html"' in page
     tracker = (tmp_path / "site" / "tracker.html").read_text(encoding="utf-8")
     assert "Estate of Craig Sutherland v. Murphy" in tracker and "Docket history (4 entries)" in tracker

@@ -89,10 +89,25 @@ footer p { margin: 0 0 10px; }
 .progress p { margin: 0 0 4px; }
 .stage { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
   padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--text); }
+.meta a { color: var(--muted); text-decoration-color: var(--line); }
+.meta a:hover { color: var(--accent); }
+.progress a { color: var(--accent); }
+.interveners-box { margin-top: 10px; font-size: 14px; }
+.interveners-box summary { color: var(--text); }
+.iv-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.iv-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.iv-list li:last-child { border-bottom: 0; }
+.counsel { color: var(--muted); font-size: 13px; }
+.status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px;
+  border-radius: 4px; background: var(--chip); color: var(--muted); margin-left: 4px; }
+.status-active { background: var(--accent-soft); color: var(--text); }
 .interveners { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 table.history td:first-child { white-space: nowrap; }
 table.history td { font-size: 13px; }
 """
+
+SCHEDULED_HEARINGS_URL = "https://www.scc-csc.ca/cases-dossiers/hearings-audiences/scheduled-prevues/"
+DOCKET_URL = "https://www.scc-csc.ca/cases-dossiers/search-recherche/{}/"
 
 REPO_URL = "https://github.com/Chong2026/A2J-Charter-Intervention-Accelerator"
 CLOSED_WINDOW_DAYS = 180
@@ -123,6 +138,10 @@ def load_cases(db) -> list[dict]:
         motion = next((d["date"] for d in deadlines if d["kind"] == "intervention_motion"), None)
         parties = (db.execute("SELECT name, status FROM case_parties WHERE case_no=? AND role='Intervener'",
                               (case_no,)).fetchall() if "case_parties" in tables else [])
+        counsel = ([{"party": pa, "role": ro, "names": [n for n in (na or "").split(" | ") if n],
+                     "firm": fi or "", "city": ci or ""} for pa, ro, na, fi, ci in db.execute(
+            "SELECT party, role, names, firm, city FROM case_counsel WHERE case_no=? ORDER BY seq", (case_no,))]
+            if "case_counsel" in tables else [])
         events = ([{"date": d, "text": t} for d, t in db.execute(
             "SELECT date, text FROM case_events WHERE case_no=? ORDER BY seq", (case_no,))]
             if "case_events" in tables else [])
@@ -130,8 +149,8 @@ def load_cases(db) -> list[dict]:
             "stage": stage, "stage_label": STAGE_LABELS.get(stage or "", ""),
             "hearing_date": hearing, "judgment_date": judgment, "last_tracked": tracked,
             "interveners": [{"name": n, "status": st or ""} for n, st in parties],
-            "proceedings": events,
-            "case_no": case_no, "title": clean_title(title), "docket_url": url,
+            "proceedings": events, "counsel": counsel,
+            "case_no": case_no, "title": clean_title(title), "docket_url": url or DOCKET_URL.format(case_no),
             "leave_granted": granted, "appeal_from": frm, "lower_court": lower,
             "charter_issues": [t for t in (tags or "").split(" | ") if t],
             "intervention_motion_deadline": motion, "deadlines": deadlines,
@@ -291,7 +310,7 @@ def _card(c: dict, today: date, state: str) -> str:
     schedule = (f'<details{" open" if state == "in_progress" else ""}><summary>Full schedule</summary>'
                 f'<table><tbody>{rows}</tbody></table></details>' if rows else "")
     progress = _progress(c, today)
-    meta = [f"SCC No. {_esc(c['case_no'])}", f"From {_esc(c['appeal_from'])}" if c["appeal_from"] else "",
+    meta = [_docket_link(c), f"From {_esc(c['appeal_from'])}" if c["appeal_from"] else "",
             f"Leave granted {_esc(_nice_date(c['leave_granted']))}" if c["leave_granted"] else "",
             _esc(c["lower_court"]) if c["lower_court"] else ""]
     return f"""
@@ -305,12 +324,61 @@ def _card(c: dict, today: date, state: str) -> str:
     </article>"""
 
 
+def _docket_link(c: dict) -> str:
+    return (f'<a href="{_esc(c["docket_url"])}" title="Open the SCC docket">SCC No. {_esc(c["case_no"])} '
+            f'<span aria-hidden="true">↗</span></a>')
+
+
+def _counsel_line(entries: list[dict]) -> str:
+    """'Counsel: A, B (Firm, City) · Agent: C (Firm, Ottawa)'."""
+    out = []
+    for e in entries:
+        where = ", ".join(x for x in (e["firm"], e["city"]) if x)
+        out.append(f'{_esc(e["role"])}: {_esc(", ".join(e["names"]))}' + (f" ({_esc(where)})" if where else ""))
+    return " · ".join(out)
+
+
+STATUS_WORDS = {"Active": "active", "Granted": "active", "Pending": "pending", "": "listed"}
+# "Active" is the SCC docket's word for an intervener that is in the appeal: granted leave by a judge,
+# or an attorney general intervening as of right on a constitutional question.
+
+
+def _interveners_block(c: dict, open_: bool = False) -> str:
+    """Interveners with their status, counsel and agents (from the docket's Parties and Counsel sections)."""
+    ivs = c.get("interveners") or []
+    if not ivs:
+        return ""
+    by_party = {}
+    for e in c.get("counsel") or []:
+        by_party.setdefault(e["party"].casefold(), []).append(e)
+    order = {"Active": 0, "Granted": 0, "Pending": 1}
+    items = []
+    for iv in sorted(ivs, key=lambda i: (order.get(i["status"], 2), i["name"])):
+        status = STATUS_WORDS.get(iv["status"], iv["status"].lower())
+        lawyers = _counsel_line(by_party.get(iv["name"].casefold(), []))
+        items.append(f'<li><strong>{_esc(iv["name"])}</strong> <span class="status status-{_esc(status)}">{_esc(status)}</span>'
+                     + (f'<br><span class="counsel">{lawyers}</span>' if lawyers else "") + "</li>")
+    summary = _interveners_text(c)
+    return (f'<details class="interveners-box"{" open" if open_ else ""}><summary>Interveners and counsel — '
+            f'{_esc(summary)}</summary><ul class="iv-list">{"".join(items)}</ul></details>')
+
+
+def _hearing_line(c: dict, today: date) -> str:
+    if c.get("judgment_date"):
+        return f"Judgment {_esc(_nice_date(c['judgment_date']))}"
+    link = f'<a href="{SCHEDULED_HEARINGS_URL}">SCC scheduled hearings ↗</a>'
+    if c.get("hearing_date"):
+        verb = "Heard" if c["hearing_date"] <= today.isoformat() else "Hearing"
+        return f"{verb} {_esc(_nice_date(c['hearing_date']))} · {link}"
+    return f"Hearing date not set yet · {link}"
+
+
 def _interveners_text(c: dict) -> str:
     groups = {}
     for i in c.get("interveners", []):
         groups.setdefault(i["status"] or "Listed", []).append(i["name"])
     order = ["Active", "Granted", "Pending", "Listed"]
-    names = {"Active": "granted", "Granted": "granted", "Pending": "pending", "Listed": "listed"}
+    names = {"Active": "active", "Granted": "active", "Pending": "pending", "Listed": "listed"}
     parts = []
     for st in order + sorted(k for k in groups if k not in order):
         if st in groups:
@@ -322,15 +390,8 @@ def _progress(c: dict, today: date) -> str:
     """Stage, hearing and interveners as last read from the docket (empty until the case is tracked)."""
     if not c.get("stage"):
         return ""
-    bits = [f'<span class="stage">{_esc(c["stage_label"])}</span>']
-    if c.get("judgment_date"):
-        bits.append(f"Judgment {_esc(_nice_date(c['judgment_date']))}")
-    elif c.get("hearing_date"):
-        verb = "Heard" if c["hearing_date"] <= today.isoformat() else "Hearing"
-        bits.append(f"{verb} {_esc(_nice_date(c['hearing_date']))}")
-    inter = _interveners_text(c)
-    line2 = f'<p class="interveners">Interveners — {_esc(inter)}</p>' if inter else ""
-    return f'<div class="progress"><p>{" · ".join(bits)}</p>{line2}</div>'
+    bits = [f'<span class="stage">{_esc(c["stage_label"])}</span>', _hearing_line(c, today)]
+    return f'<div class="progress"><p>{" · ".join(bits)}</p>{_interveners_block(c)}</div>'
 
 
 def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
@@ -343,22 +404,30 @@ def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
         history = (f'<details><summary>Docket history ({len(c["proceedings"])} entries)</summary>'
                    f'<table class="history"><tbody>{events}</tbody></table></details>') if events else \
             '<p class="note">Docket history not read yet.</p>'
-        when = ""
-        if c.get("judgment_date"):
-            when = f"Judgment {_nice_date(c['judgment_date'])}"
-        elif c.get("hearing_date"):
-            when = f"Hearing {_nice_date(c['hearing_date'])}"
-        else:
-            nxt = next_step(c, today)
-            when = f"Next: {nxt['label']}, {_nice_date(nxt['date'])}" if nxt else ""
+        nxt = next_step(c, today)
+        nxt_html = (f'<p class="note">Next scheduled step: {_esc(nxt["label"])}, {_esc(_nice_date(nxt["date"]))}</p>'
+                    if nxt and not c.get("judgment_date") else "")
+        main_counsel = [e for e in c.get("counsel") or []
+                        if e["party"].casefold() not in {i["name"].casefold() for i in c.get("interveners") or []}]
+        parties_html = ""
+        if main_counsel:
+            by_party = {}
+            for e in main_counsel:
+                by_party.setdefault(e["party"], []).append(e)
+            lis = "".join(f'<li><strong>{_esc(p)}</strong><br><span class="counsel">{_counsel_line(es)}</span></li>'
+                          for p, es in by_party.items())
+            parties_html = (f'<details class="interveners-box"><summary>Parties\u2019 counsel</summary>'
+                            f'<ul class="iv-list">{lis}</ul></details>')
         rows_html.append(f"""
     <article class="case">
       <h3><a href="{_esc(c['docket_url'])}">{_esc(c['title'])}</a></h3>
-      <p class="meta">SCC No. {_esc(c['case_no'])} · Leave granted {_esc(_nice_date(c['leave_granted']))}
+      <p class="meta">{_docket_link(c)} · Leave granted {_esc(_nice_date(c['leave_granted']))}
         {(' · ' + _esc(c['lower_court'])) if c.get('lower_court') else ''}</p>
       <div class="issues">{_issue_chips(c['charter_issues'])}</div>
-      <p><span class="stage">{_esc(c.get('stage_label') or 'Not tracked yet')}</span>{(' · ' + _esc(when)) if when else ''}</p>
-      {f'<p class="interveners">Interveners — {_esc(_interveners_text(c))}</p>' if _interveners_text(c) else ''}
+      <p><span class="stage">{_esc(c.get('stage_label') or 'Not tracked yet')}</span> · {_hearing_line(c, today)}</p>
+      {nxt_html}
+      {_interveners_block(c)}
+      {parties_html}
       {history}
     </article>""")
     body = "".join(rows_html) or '<p class="empty">No Charter appeals tracked yet.</p>'

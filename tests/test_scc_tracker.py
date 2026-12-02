@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 import run_monitor  # noqa: E402
-from scc_tracker import parse_parties, parse_proceedings, summarise  # noqa: E402
+from scc_tracker import parse_counsel, parse_parties, parse_proceedings, summarise  # noqa: E402
 
 HEAD = ["Supreme Court of Canada | 40990", "Docket", "Parties", "Counsel", "Summary", "Filed documents", "Webcasts",
         "Docket", "List of proceedings", "Date", "Proceeding", "Filed By", "(if applicable)"]
@@ -127,3 +127,60 @@ def test_track_warns_when_docket_unreadable(tmp_path):
     health = run_monitor.Health()
     run_monitor.track_charter_cases(db, _Fetcher({"1": ["Docket", "Summary"]}), health, date(2026, 11, 30))
     assert any("could not read the docket's list of proceedings" in p for p in health.problems)
+
+
+# Counsel section of docket 42224 as displayed (phone/fax/e-mail values shortened)
+COUNSEL_42224 = ["Counsel", "Party: His Majesty the King in right of Alberta", "Counsel", "Name", "Stéphane Sérafin",
+    "Contact information", "Alberta Justice", "10th Floor 102A Tower", "10025 102A Avenue", "Edmonton, Alberta",
+    "T5J 2Z2", "Telephone: (587) 000-0000", "FAX: (780) 000-0000", "Email: x@example.ca",
+    "Agent", "Name", "Léa Desjardins", "Contact information", "Gowling WLG (Canada) LLP", "160 Elgin Street",
+    "Suite 2600", "Ottawa, Ontario", "K1P 1C3", "Telephone: (613) 000-0000",
+    "Party: Wirring, Prabjot Singh", "Counsel", "Name", "Avnish Nanda", "Contact information", "Nanda & Company",
+    "10007 - 80 Avenue N.W.", "Edmonton, Alberta", "T6E 1T4",
+    "Party: Attorney General of Quebec", "Counsel", "Names", "Fiona Émond", "Frédéric Perreault",
+    "Contact information", "Ministère de la Justice du Québec", "Direction du droit constitutionnel et autochtone",
+    "1200, route de l'Église, 4e étage", "Québec, Quebec", "G1V 4M1",
+    "Agent", "Name", "Pierre Landry", "Contact information", "Noël et Associés, s.e.n.c.r.l.", "225, montée Paiment",
+    "2e étage", "Gatineau, Quebec", "J8P 6M7",
+    "Summary", "Keywords"]
+
+
+def test_parse_counsel():
+    c = parse_counsel(COUNSEL_42224)
+    assert c[0] == {"party": "His Majesty the King in right of Alberta", "role": "Counsel",
+                    "names": ["Stéphane Sérafin"], "firm": "Alberta Justice", "city": "Edmonton"}
+    assert c[1] == {"party": "His Majesty the King in right of Alberta", "role": "Agent",
+                    "names": ["Léa Desjardins"], "firm": "Gowling WLG (Canada) LLP", "city": "Ottawa"}
+    assert c[3]["names"] == ["Fiona Émond", "Frédéric Perreault"] and c[3]["city"] == "Québec"
+    assert c[4] == {"party": "Attorney General of Quebec", "role": "Agent", "names": ["Pierre Landry"],
+                    "firm": "Noël et Associés, s.e.n.c.r.l.", "city": "Gatineau"}
+    assert len(c) == 5
+    assert not any("Telephone" in str(x) or "@" in str(x) for x in c)   # contact details are not kept
+    assert parse_counsel(["Docket", "Summary"]) == []
+
+
+def test_party_names_lose_trailing_commas():
+    lines = ["Main parties", "Osgoode Investor Protection Clinic,", "Intervener", "Pending", "Counsel"]
+    assert parse_parties(lines)[0]["name"] == "Osgoode Investor Protection Clinic"
+
+
+def test_leave_stage_intervention_decision_does_not_count():
+    pro = [{"date": "2026-10-22", "text": "Judgment of the Court on the application for leave to appeal, ..."},
+           {"date": "2026-10-22", "text": "Decision on motion for leave to intervene, See decision on application"}]
+    s = summarise(pro, [], [{"kind": "intervention_motion", "due_date": "2027-03-01"}], "2026-12-01")
+    assert s["stage"] == "motions_open"
+    later = pro + [{"date": "2027-03-20", "text": "Order on motion for leave to intervene, By JUSTICE X"}]
+    assert summarise(later, [], [{"kind": "intervention_motion", "due_date": "2027-03-01"}], "2027-03-25")["stage"] \
+        == "interveners_decided"
+
+
+def test_old_tracking_is_reread_once_for_counsel(tmp_path):
+    db = sqlite3.connect(tmp_path / "m.sqlite")
+    run_monitor.ensure_schema(db)
+    db.execute("INSERT INTO pending_cases (case_no, is_charter, last_tracked, tracked_version) "
+               "VALUES ('41818', 1, '2026-12-01T09:00:00', 1)")     # tracked today, but before counsel existed
+    db.commit()
+    f = _Fetcher({"41818": SUTHERLAND + COUNSEL_42224[1:]})
+    assert run_monitor.track_charter_cases(db, f, run_monitor.Health(), date(2026, 12, 1)) == 1
+    assert db.execute("SELECT COUNT(*) FROM case_counsel WHERE case_no='41818'").fetchone() == (5,)
+    assert run_monitor.track_charter_cases(db, f, run_monitor.Health(), date(2026, 12, 1)) == 0
