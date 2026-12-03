@@ -128,3 +128,30 @@ def test_tracker_page_and_progress(tmp_path):
     data = json.loads((tmp_path / "site" / "cases.json").read_text(encoding="utf-8"))
     suth = next(c for c in data["all_charter_appeals"] if c["case_no"] == "41818")
     assert suth["stage"] == "motions_closed" and len(suth["interveners"]) == 3
+
+
+def test_canlii_url():
+    assert build_site.canlii_url("2025 ABCA 423") == \
+        "https://www.canlii.org/en/ab/abca/doc/2025/2025abca423/2025abca423.html"
+    assert build_site.canlii_url("2025 ONCA 227") == \
+        "https://www.canlii.org/en/on/onca/doc/2025/2025onca227/2025onca227.html"
+    assert build_site.canlii_url("2026 QCCA 605").startswith("https://www.canlii.org/fr/qc/qcca/doc/2026/")
+    assert build_site.canlii_url("2025 XYZ 1") is None and build_site.canlii_url(None) is None
+
+
+def test_materials_block():
+    c = {"stage": "motions_closed", "docket_url": "https://d/42227/",
+         "deadlines": [{"kind": "respondent_factum", "date": "2026-12-14", "label": "x"},
+                       {"kind": "intervener_factum", "date": "2027-01-25", "label": "y"}],
+         "filings": [{"kind": "appellant_factum", "label": "Appellant's factum", "filed": "2026-10-13",
+                      "by": "Neil Alan Lymer", "complete": "2026-11-17", "incomplete": False}],
+         "interveners": [{"name": "AGO", "status": "Pending"}],
+         "public_docs": {"memorandums": False, "factums": False, "condensed_books": False}}
+    html = build_site._materials_block(c, date(2026, 12, 2))
+    assert "filed October 13, 2026 (complete November 17, 2026)" in html
+    assert "Respondent&#x27;s factum</td><td>not filed yet · due December 14, 2026" in html
+    assert "0 filed · due January 25, 2027" in html
+    assert "factums <strong>not posted yet</strong>" in html and "request-demande" in html
+    c["public_docs"]["factums"] = True
+    assert "factums <strong>posted</strong>" in build_site._materials_block(c, date(2026, 12, 2))
+    assert build_site._materials_block({"stage": None}, date(2026, 12, 2)) == ""

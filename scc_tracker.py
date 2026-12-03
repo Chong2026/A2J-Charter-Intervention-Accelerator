@@ -187,3 +187,66 @@ def summarise(proceedings: list[dict], parties: list[dict], deadlines: list[dict
         "interveners_other": [f"{p['name']} ({p['status'].lower()})" for p in interveners
                               if p["status"] not in ("Active", "Granted", "Pending")],
     }
+
+
+# ---------------------------------------------------------------------------
+# Materials: what has been filed (from the list of proceedings) and what the SCC
+# has made public (from the docket's "Filed documents" section)
+# ---------------------------------------------------------------------------
+FILING_KINDS = [  # (key, label, docket wording at the start of the entry)
+    ("appellant_factum", "Appellant's factum", "Appellant's factum"),
+    ("respondent_factum", "Respondent's factum", "Respondent's factum"),
+    ("intervener_factum", "Intervener's factum", "Intervener's factum"),
+    ("condensed_book", "Condensed book", "Condensed book"),
+]
+PUBLIC_SECTIONS = [  # (key, heading on the docket page)
+    ("memorandums", "Memorandums of argument on application for leave to appeal"),
+    ("factums", "Factums on appeal"),
+    ("condensed_books", "Condensed books"),
+]
+
+
+def parse_filings(proceedings: list[dict]) -> list[dict]:
+    """Factums and condensed books filed with the Registry, oldest first.
+
+    -> [{"kind", "label", "filed", "by", "complete": "YYYY-MM-DD" or "", "incomplete": bool}]
+    """
+    out = []
+    for e in proceedings:
+        head, _, rest = e["text"].partition(" | ")
+        for key, label, wording in FILING_KINDS:
+            if head.startswith(wording):
+                done = re.search(rf"Completed on:\s*{_ISO}", e["text"])
+                by = rest.split(" | ")[-1].strip().rstrip(",") if rest else ""
+                out.append({"kind": key, "label": label, "filed": e["date"], "by": by,
+                            "complete": done.group(1) if done else "",
+                            "incomplete": not done and bool(re.search(r"Incomplete|Missing", e["text"]))})
+                break
+    return out
+
+
+def parse_public_documents(lines: list[str]) -> dict:
+    """{"memorandums"|"factums"|"condensed_books": True (posted) / False ("Not available") / None (unknown)}.
+
+    Reads the docket's "Filed documents" section, where each heading is followed by
+    "Not available" until the SCC posts the PDFs (factums: at least 2 weeks before the hearing).
+    """
+    try:
+        start = max(i for i, ln in enumerate(lines) if ln == "Filed documents")
+    except ValueError:
+        return {k: None for k, _ in PUBLIC_SECTIONS}
+    body = lines[start + 1:]
+    heads = {h: k for k, h in PUBLIC_SECTIONS}
+    out, current, seen = {k: None for k, _ in PUBLIC_SECTIONS}, None, {}
+    for ln in body:
+        if ln in ("Webcasts", "Related links"):
+            break
+        if ln in heads:
+            current = heads[ln]
+            seen[current] = []
+            continue
+        if current:
+            seen[current].append(ln)
+    for k, block in seen.items():
+        out[k] = not any(ln.strip().rstrip(".") == "Not available" for ln in block)
+    return out

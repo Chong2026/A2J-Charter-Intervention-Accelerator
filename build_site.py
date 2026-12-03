@@ -19,7 +19,7 @@ from pathlib import Path
 
 from alerts import KIND_LABELS
 from charter_tags import LABELS
-from scc_tracker import STAGE_LABELS
+from scc_tracker import STAGE_LABELS, parse_filings
 
 CSS = """:root {
   --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f24; --muted: #5d6270; --line: #e3e0d8;
@@ -101,11 +101,21 @@ footer p { margin: 0 0 10px; }
 .status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px;
   border-radius: 4px; background: var(--chip); color: var(--muted); margin-left: 4px; }
 .status-active { background: var(--accent-soft); color: var(--text); }
+table.materials td:first-child { white-space: nowrap; padding-right: 16px; color: var(--muted); }
+table.materials td { font-size: 14px; }
 .interveners { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 table.history td:first-child { white-space: nowrap; }
 table.history td { font-size: 13px; }
 """
 
+RECORDS_REQUEST_URL = "https://www.scc-csc.ca/cases-dossiers/records-documents/request-demande/"
+# CanLII URL pieces per court in a neutral citation: court code -> (language, jurisdiction path)
+CANLII_COURTS = {
+    "ONCA": ("en", "on"), "BCCA": ("en", "bc"), "ABCA": ("en", "ab"), "SKCA": ("en", "sk"), "MBCA": ("en", "mb"),
+    "NSCA": ("en", "ns"), "NBCA": ("en", "nb"), "NLCA": ("en", "nl"), "PECA": ("en", "pe"), "YKCA": ("en", "yk"),
+    "NWTCA": ("en", "nt"), "NUCA": ("en", "nu"), "QCCA": ("fr", "qc"), "FCA": ("en", "ca"), "CMAC": ("en", "ca"),
+    "ONSC": ("en", "on"), "ONSCDC": ("en", "on"), "BCSC": ("en", "bc"), "ABKB": ("en", "ab"), "QCCS": ("fr", "qc"),
+}
 SCHEDULED_HEARINGS_URL = "https://www.scc-csc.ca/cases-dossiers/hearings-audiences/scheduled-prevues/"
 DOCKET_URL = "https://www.scc-csc.ca/cases-dossiers/search-recherche/{}/"
 
@@ -128,11 +138,11 @@ def load_cases(db) -> list[dict]:
     col = lambda c: c if c in cols else "NULL"  # noqa: E731  (older databases lack the newer columns)
     rows = db.execute(
         f"SELECT case_no, title, docket_url, granted_on, appeal_from, lower_court_citation, {col('charter_tags')}, "
-        f"{col('stage')}, {col('hearing_date')}, {col('judgment_date')}, {col('last_tracked')} "
+        f"{col('stage')}, {col('hearing_date')}, {col('judgment_date')}, {col('last_tracked')}, {col('public_docs')} "
         "FROM pending_cases WHERE is_charter = 1").fetchall()
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     cases = []
-    for case_no, title, url, granted, frm, lower, tags, stage, hearing, judgment, tracked in rows:
+    for case_no, title, url, granted, frm, lower, tags, stage, hearing, judgment, tracked, public in rows:
         deadlines = [{"kind": k, "label": KIND_LABELS.get(k, k), "date": d} for k, d in db.execute(
             "SELECT kind, due_date FROM pending_deadlines WHERE case_no=? ORDER BY due_date", (case_no,))]
         motion = next((d["date"] for d in deadlines if d["kind"] == "intervention_motion"), None)
@@ -149,13 +159,25 @@ def load_cases(db) -> list[dict]:
             "stage": stage, "stage_label": STAGE_LABELS.get(stage or "", ""),
             "hearing_date": hearing, "judgment_date": judgment, "last_tracked": tracked,
             "interveners": [{"name": n, "status": st or ""} for n, st in parties],
-            "proceedings": events, "counsel": counsel,
+            "proceedings": events, "counsel": counsel, "filings": parse_filings(events),
+            "public_docs": json.loads(public) if public else {},
             "case_no": case_no, "title": clean_title(title), "docket_url": url or DOCKET_URL.format(case_no),
             "leave_granted": granted, "appeal_from": frm, "lower_court": lower,
             "charter_issues": [t for t in (tags or "").split(" | ") if t],
             "intervention_motion_deadline": motion, "deadlines": deadlines,
         })
     return cases
+
+
+def canlii_url(citation: str | None) -> str | None:
+    """'2025 ABCA 423' -> https://www.canlii.org/en/ab/abca/doc/2025/2025abca423/2025abca423.html"""
+    m = re.fullmatch(r"\s*(\d{4})\s+([A-Z]{2,7})\s+(\d+)\s*", citation or "")
+    if not m or m.group(2) not in CANLII_COURTS:
+        return None
+    year, court, num = m.group(1), m.group(2).lower(), m.group(3)
+    lang, juris = CANLII_COURTS[m.group(2)]
+    slug = f"{year}{court}{num}"
+    return f"https://www.canlii.org/{lang}/{juris}/{court}/doc/{year}/{slug}/{slug}.html"
 
 
 def next_step(c: dict, today: date):
@@ -312,7 +334,7 @@ def _card(c: dict, today: date, state: str) -> str:
     progress = _progress(c, today)
     meta = [_docket_link(c), f"From {_esc(c['appeal_from'])}" if c["appeal_from"] else "",
             f"Leave granted {_esc(_nice_date(c['leave_granted']))}" if c["leave_granted"] else "",
-            _esc(c["lower_court"]) if c["lower_court"] else ""]
+            _lower_court_link(c)]
     return f"""
     <article class="case" data-sections="{_section_keys(c['charter_issues'])}">
       <h3><a href="{_esc(c['docket_url'])}">{_esc(c['title'])}</a></h3>
@@ -322,6 +344,70 @@ def _card(c: dict, today: date, state: str) -> str:
       {progress}
       {schedule}
     </article>"""
+
+
+def _lower_court_link(c: dict) -> str:
+    cit = c.get("lower_court")
+    if not cit:
+        return ""
+    url = canlii_url(cit)
+    return (f'<a href="{_esc(url)}" title="Court of appeal decision on CanLII">{_esc(cit)} '
+            f'<span aria-hidden="true">↗</span></a>') if url else _esc(cit)
+
+
+def _fmt_filing(f: dict) -> str:
+    s = f"filed {_nice_date(f['filed'])}"
+    if f["complete"] and f["complete"] != f["filed"]:
+        s += f" (complete {_nice_date(f['complete'])})"
+    elif f["incomplete"]:
+        s += " (incomplete)"
+    return s
+
+
+def _materials_block(c: dict, today: date) -> str:
+    """What has been filed with the SCC, and whether the SCC has posted it publicly."""
+    if not c.get("stage"):
+        return ""
+    due = {d["kind"]: d["date"] for d in c["deadlines"]}
+    fil = c.get("filings") or []
+    rows = []
+    for kind, label, due_kind in [("appellant_factum", "Appellant's factum", "appellant_factum"),
+                                  ("respondent_factum", "Respondent's factum", "respondent_factum")]:
+        mine = [f for f in fil if f["kind"] == kind]
+        if mine:
+            status = _fmt_filing(mine[-1])
+        elif due.get(due_kind):
+            status = f"not filed yet · due {_nice_date(due[due_kind])}"
+        else:
+            status = "not filed yet"
+        rows.append((label, status))
+    ivf = [f for f in fil if f["kind"] == "intervener_factum"]
+    n_iv = len([i for i in c.get("interveners") or [] if i["status"] in ("Active", "Granted")])
+    if ivf or n_iv or due.get("intervener_factum"):
+        status = f"{len(ivf)} filed" + (f" of {n_iv} active interveners" if n_iv else "")
+        if due.get("intervener_factum"):
+            status += f" · due {_nice_date(due['intervener_factum'])}"
+        if ivf:
+            status += " — " + "; ".join(f["by"] for f in ivf if f["by"])
+        rows.append(("Interveners' factums", status))
+    pub = c.get("public_docs") or {}
+    def flag(key):  # noqa: E306
+        return {True: "posted", False: "not posted yet", None: "unknown"}[pub.get(key)]
+    table = "".join(f"<tr><td>{_esc(a)}</td><td>{_esc(b)}</td></tr>" for a, b in rows)
+    public_line = (f'On the SCC website: factums <strong>{flag("factums")}</strong> · leave memorandums '
+                   f'<strong>{flag("memorandums")}</strong>. ')
+    if pub.get("factums") is not True:
+        public_line += ("The SCC posts factums at least 2 weeks before the hearing. Before then, ask the filing "
+                        f"party's counsel for a copy or <a href=\"{RECORDS_REQUEST_URL}\">request it from the SCC</a>.")
+    else:
+        public_line += f'<a href="{_esc(c["docket_url"])}">Open them on the docket ↗</a>'
+    filed_names = [lbl.lower() for lbl, st in rows if st.startswith("filed") or st[:1].isdigit() and not st.startswith("0 ")]
+    filed_txt = (", ".join(filed_names) + " filed") if filed_names else "no factums filed yet"
+    pub_txt = {True: "factums public on SCC site", False: "not yet public on SCC site", None: "SCC site status unknown"}[
+        pub.get("factums")]
+    return (f'<details class="interveners-box"><summary>Materials — {_esc(filed_txt[:1].upper() + filed_txt[1:])} · '
+            f'{_esc(pub_txt)}</summary>'
+            f'<table class="materials"><tbody>{table}</tbody></table><p class="note">{public_line}</p></details>')
 
 
 def _docket_link(c: dict) -> str:
@@ -391,7 +477,7 @@ def _progress(c: dict, today: date) -> str:
     if not c.get("stage"):
         return ""
     bits = [f'<span class="stage">{_esc(c["stage_label"])}</span>', _hearing_line(c, today)]
-    return f'<div class="progress"><p>{" · ".join(bits)}</p>{_interveners_block(c)}</div>'
+    return f'<div class="progress"><p>{" · ".join(bits)}</p>{_interveners_block(c)}{_materials_block(c, today)}</div>'
 
 
 def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
@@ -422,11 +508,12 @@ def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
     <article class="case">
       <h3><a href="{_esc(c['docket_url'])}">{_esc(c['title'])}</a></h3>
       <p class="meta">{_docket_link(c)} · Leave granted {_esc(_nice_date(c['leave_granted']))}
-        {(' · ' + _esc(c['lower_court'])) if c.get('lower_court') else ''}</p>
+        {(' · ' + _lower_court_link(c)) if c.get('lower_court') else ''}</p>
       <div class="issues">{_issue_chips(c['charter_issues'])}</div>
       <p><span class="stage">{_esc(c.get('stage_label') or 'Not tracked yet')}</span> · {_hearing_line(c, today)}</p>
       {nxt_html}
       {_interveners_block(c)}
+      {_materials_block(c, today)}
       {parties_html}
       {history}
     </article>""")

@@ -44,7 +44,9 @@ legal clinics find pro bono constitutional lawyers and vice versa.
 - Follows every Charter appeal after leave is granted: about once a week it re-reads
   the docket and records the full list of proceedings, the interveners and their status,
   the hearing date and the judgment, and the counsel and Ottawa agents for each party
-  and intervener (`scc_tracker.py`; names, firms and cities only, not contact details). The public site shows each
+  and intervener (`scc_tracker.py`; names, firms and cities only, not contact details).
+  Each case also shows which factums have been filed and whether the SCC has posted
+  them, and links the court of appeal decision on CanLII. The public site shows each
   appeal's next step and stage, and `tracker.html` lists every appeal followed so far.
 - Runs daily on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
   an alert for each new Charter case. Alerts currently go to the maintainer only;

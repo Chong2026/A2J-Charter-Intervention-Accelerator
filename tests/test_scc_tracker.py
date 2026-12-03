@@ -184,3 +184,33 @@ def test_old_tracking_is_reread_once_for_counsel(tmp_path):
     assert run_monitor.track_charter_cases(db, f, run_monitor.Health(), date(2026, 12, 1)) == 1
     assert db.execute("SELECT COUNT(*) FROM case_counsel WHERE case_no='41818'").fetchone() == (5,)
     assert run_monitor.track_charter_cases(db, f, run_monitor.Health(), date(2026, 12, 1)) == 0
+
+
+def test_parse_filings():
+    from scc_tracker import parse_filings
+    pro = [
+        {"date": "2026-10-13", "text": "Appellant's record, (Book Form), (2 volumes) | Neil Alan Lymer"},
+        {"date": "2026-10-13", "text": "Appellant's factum, (Book Form), Amended version required (Rec'd 2026-11-02), "
+                                       "Completed on: 2026-11-17, (Printed version filed on 2026-10-21) | Neil Alan Lymer"},
+        {"date": "2026-11-03", "text": "Appellant's factum, (Book Form), Incomplete, (Printed version due on 2026-11-10) "
+                                       "| His Majesty the King in right of Alberta"},
+        {"date": "2024-08-26", "text": "Intervener's factum, (Book Form), Completed on: 2024-08-27, | Canadian Civil Liberties Association"},
+        {"date": "2024-04-17", "text": "Intervener's memorandum of argument on application for leave, (Book Form) | X"},
+    ]
+    f = parse_filings(pro)
+    assert [x["kind"] for x in f] == ["appellant_factum", "appellant_factum", "intervener_factum"]
+    assert f[0] == {"kind": "appellant_factum", "label": "Appellant's factum", "filed": "2026-10-13",
+                    "by": "Neil Alan Lymer", "complete": "2026-11-17", "incomplete": False}
+    assert f[1]["incomplete"] and not f[1]["complete"]
+    assert f[2]["by"] == "Canadian Civil Liberties Association" and f[2]["complete"] == "2024-08-27"
+
+
+def test_parse_public_documents():
+    from scc_tracker import parse_public_documents
+    page = ["Filed documents", "Memorandums of argument on application for leave to appeal",
+            "Memorandums of argument ... will be posted here 30 days after leave", "Downloadable PDFs", "Not available",
+            "Factums on appeal", "The factums ... will be posted here at least 2 weeks before the hearing",
+            "Downloadable PDFs", "Appellant's factum", "Respondent's factum",
+            "Condensed books", "Downloadable PDFs", "Not available.", "Webcasts", "Not available"]
+    assert parse_public_documents(page) == {"memorandums": False, "factums": True, "condensed_books": False}
+    assert parse_public_documents(["Docket"]) == {"memorandums": None, "factums": None, "condensed_books": None}

@@ -13,6 +13,7 @@ What it does:
 Recently granted cases are re-checked on later runs until their schedule/keywords appear.
 """
 import argparse
+import json
 import os
 import sqlite3
 import sys
@@ -21,7 +22,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
-from scc_tracker import parse_counsel, parse_parties, parse_proceedings, summarise
+from scc_tracker import parse_counsel, parse_parties, parse_proceedings, parse_public_documents, summarise
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
 from alerts import format_alert_email, send_email
@@ -68,10 +69,10 @@ CREATE TABLE IF NOT EXISTS case_parties (
 );
 """
 TRACK_COLUMNS = {"stage": "TEXT", "hearing_date": "TEXT", "judgment_date": "TEXT", "last_tracked": "TEXT",
-                 "tracked_version": "INTEGER"}
+                 "tracked_version": "INTEGER", "public_docs": "TEXT"}
 # Bump when the tracker starts reading something new from dockets (2 = counsel and agents),
 # so every case is re-read once on the next run instead of waiting a week.
-TRACK_VERSION = 2
+TRACK_VERSION = 3  # 3 = which filed documents the SCC has made public
 TAG_SEP = " | "
 
 
@@ -178,7 +179,7 @@ def fetch_docket(fetcher: Fetcher, case_no: str) -> dict:
     return {"keywords": keywords, "summary": summary, "is_charter": is_charter,
             "charter_basis": basis, "deadlines": parse_schedule(lines),
             "proceedings": parse_proceedings(lines), "parties": parse_parties(lines),
-            "counsel": parse_counsel(lines)}
+            "counsel": parse_counsel(lines), "public_docs": parse_public_documents(lines)}
 
 
 def save_docket(db, case_no: str, d: dict):
@@ -211,10 +212,11 @@ def save_tracking(db, case_no: str, d: dict, today: date | None = None):
             [(case_no, i, c["party"], c["role"], " | ".join(c["names"]), c["firm"], c["city"])
              for i, c in enumerate(d["counsel"])])
     sm = summarise(d["proceedings"], d["parties"], d["deadlines"], (today or date.today()).isoformat())
-    db.execute("UPDATE pending_cases SET stage=?, hearing_date=?, judgment_date=?, last_tracked=?, tracked_version=? "
-               "WHERE case_no=?",
+    db.execute("UPDATE pending_cases SET stage=?, hearing_date=?, judgment_date=?, last_tracked=?, tracked_version=?, "
+               "public_docs=? WHERE case_no=?",
                (sm["stage"], sm["hearing_date"], sm["judgment_date"],
-                datetime.now().isoformat(timespec="seconds"), TRACK_VERSION, case_no))
+                datetime.now().isoformat(timespec="seconds"), TRACK_VERSION,
+                json.dumps(d.get("public_docs") or {}), case_no))
 
 
 def track_charter_cases(db, fetcher: Fetcher, health: Health | None = None, today: date | None = None) -> int:
