@@ -1,0 +1,60 @@
+﻿docket,citation,layer,side,name,closest_on_other_side,score
+33556,2011 SCC 44,charter,old only,Vancouver area Network of Drug users (VANDU),Vancouver Coastal Health Authority,0.51
+33922,2012 SCC 35,outside,old only,"Society of Composers, Authors and Music Publishers of Canada",Samuelson-Glushko Canadian Internet Policy and Public Interest Clinic,0.4
+34054,2012 SCC 44,charter,old only,"Belleau, Louis",Attorney General of Ontario,0.22
+33676,2013 SCC 11,charter,old only,Saskatchewan Human Rights Commission,Attorney General of Alberta,0.27
+33676,2013 SCC 11,charter,new only,Attorney General of Alberta,Saskatchewan Human Rights Commission,0.17
+34890,2013 SCC 62,charter,old only,Information and Privacy Commissioner,Information and Privacy Commissioner of Ontario,0.9
+34788,2013 SCC 72,charter,new only,Canadian Association of Sexual Assault Centres,Secretariat of the Joint United Nations Programme on HIV/AIDS,0.36
+34788,2013 SCC 72,charter,new only,"Native Women's Association of Canada, Canadian Association of Elizabeth Fry Societies, Action ontarienne contre la violence faite aux femmes, Concertation des luttes contre l'exploitation sexuelle","AWCEP Asian Women for Equality Society, operating as Asian Women Coalition Ending Prostitution",0.32
+34788,2013 SCC 72,charter,new only,Regroupement québécois des centres d'aide et de lutte contre les agressions à caractère sexuel and Vancouver Rape Relief Society,David Asper Centre for Constitutional Rights,0.3
+34788,2013 SCC 72,charter,new only,"Christian Legal Fellowship, Catholic Civil Rights Leagues and REAL Women of Canada",Evangelical Fellowship of Canada,0.45
+34949,2014 SCC 31,outside,old only,Information and Privacy Commissioner,Information Commissioner of Canada,0.76
+35423,2015 SCC 4,charter,new only,Canadian Union of Postal Workers and International Association of Machinists and Aerospace workers,Air Canada Pilots' Association,0.39
+35423,2015 SCC 4,charter,new only,British Columbia Teachers' Federation and Hospital Employees' Union,British Columbia Civil Liberties Association,0.51
+35423,2015 SCC 4,charter,new only,Canadian Labour Congress,Canadian Employers Council,0.64
+35423,2015 SCC 4,charter,new only,Public Service Alliance of Canada,Professional Institute of the Public Service of Canada,0.57
+35423,2015 SCC 4,charter,new only,Alberta Union of Provincial Employees,Saskatchewan Union of Nurses,0.44
+35423,2015 SCC 4,charter,new only,Confédération des syndicats nationaux,Alberta Federation of Labour,0.48
+35423,2015 SCC 4,charter,new only,Regina Qu'Appelle Regional Health Authority,Attorney General of Alberta,0.39
+35423,2015 SCC 4,charter,new only,"Cypress Regional Health Authority, Five Hills Regional Health Authority, Heartland Regional Health Authority, Sunrise Regional Health Authority, Prince Albert Parkland Regional Health Authority and Saskatoon Regional Health Authority",Professional Institute of the Public Service of Canada,0.21
+35423,2015 SCC 4,charter,new only,National Union of Public and General Employees,Attorney General of Quebec,0.48
+35423,2015 SCC 4,charter,new only,Canada Post Corporation and Air Canada,Canadian Employers Council,0.47
+35591,2015 SCC 5,charter,old only,"Foley, Roger",Attorney General of Quebec,0.41
+35678,2015 SCC 15,charter,old only,Attorney General of Ontario,Attorney General of Alberta,0.79
+35619,2015 SCC 21,charter,old only,Conseil scolaire francophone des Territoires du Nord-Ouest,Commission scolaire francophone des Territoires du Nord-Ouest,0.9
+36296,2016 SCC 50,outside,old only,Office of the Privacy Commissioner of Canada,,0.0
+36783,2017 SCC 27,charter,old only,"Rondinelli, Vincenzo",Criminal Lawyers' Association (Ontario),0.18
+37347,2018 SCC 17,charter,old only,Alliance du personnel professionnel et technique de la santé et des services sociaux,"Commission des normes, de l'équité, de la santé et de la sécurité du travail, anciennement Commission de l'équité salariale",0.41
+37347,2018 SCC 17,charter,old only,"Catherine Lévesque, Syndicat de la fonction publique et parapublique du Québec inc.",Centrale des syndicats du Québec,0.44
+37347,2018 SCC 17,charter,old only,"Fédération interprofessionnelle de la santé du Québec, Guy-Philippe Brideau, Nancy Bédard","Commission des normes, de l'équité, de la santé et de la sécurité du travail, anciennement Commission de l'équité salariale",0.36
+37347,2018 SCC 17,charter,old only,"Syndicat des employé(e)s de l'Université de Montréal, Sylvie Goyer, Conseil provincial des affaires sociales, Johanne Harrell, Josée Saint-Pierre, Ghyslaine Doré, Conseil provincial du soutien scolaire, Louise Paquin, Lucie Fortin","Professional Institute of the Public Service of Canada, Canadian Association of Professional Employees, Association of Canadian Financial Officers, Professional Association of Foreign Service Officers",0.29
+37347,2018 SCC 17,charter,old only,"Syndicat des professionnelles et professionnels de Laval-Rive-Nord, SCFP 5222, Syndicat des fonctionnaires municipaux de Montréal (SCFP), section locale 429, Section locale 3134 du Syndicat canadien de la fonction publique","Professional Institute of the Public Service of Canada, Canadian Association of Professional Employees, Association of Canadian Financial Officers, Professional Association of Foreign Service Officers",0.3
+37347,2018 SCC 17,charter,old only,"employé-es de bureau de la Ville de Lorraine, Henriette Demers, Section locale 930 du Syndicat canadien de la fonction publique (FTQ), Fernande Tremblay, Syndicat canadien de la fonction publique, section locale 4503, Josée Mercille","Professional Institute of the Public Service of Canada, Canadian Association of Professional Employees, Association of Canadian Financial Officers, Professional Association of Foreign Service Officers",0.26
+37347,2018 SCC 17,charter,old only,"Syndicat canadien de la fonction publique, section locale 3642, Chantal Bourdon, Conseil d'intervention pour l'accès des femmes au travail (CIAFT) du Québec inc., Association des psychologues du Québec","Commission des normes, de l'équité, de la santé et de la sécurité du travail, anciennement Commission de l'équité salariale",0.33
+37347,2018 SCC 17,charter,old only,"Syndicat des employées et employés professionnels-les et de bureau (CTC-FTQ), section locale 578, Lise Audet, Syndicat québécois des employées et employés de service, section locale 298 (FTQ)","Professional Institute of the Public Service of Canada, Canadian Association of Professional Employees, Association of Canadian Financial Officers, Professional Association of Foreign Service Officers",0.33
+37209,2018 SCC 33,charter,new only,National Coalition of Catholic School Trustees' Associations,International Coalition of Professors of Law,0.53
+37209,2018 SCC 33,charter,new only,Lawyer's Right Watch Canada,Christian Higher Education Canada,0.51
+37209,2018 SCC 33,charter,new only,Canadian Secular Alliance,Canadian Bar Association,0.65
+37896,2019 SCC 66,outside,new only,Appeals Commission for Alberta Workers' Compensation and Workers' Compensation Appeals Tribunal (New Brunswick),Workers' Compensation Appeals Tribunal (Northwest Territories and Nunavut) and Workers' Compensation Appeals Tribunal (Nova Scotia),0.58
+37896,2019 SCC 66,outside,new only,"Blue Ant Media Inc., Canadian Broadcasting Corporation, DHX Media Ltd., Groupe V Média inc.",Council of Canadian Administrative Tribunals,0.4
+37896,2019 SCC 66,outside,new only,"Independent Broadcast Group, Aboriginal Peoples Television Network, Allarco Entertainment Inc., BBC Kids, Channel Zero, Ethnic Channels Group Ltd.",Canadian Radio-Television and Telecommunications Commission,0.33
+37896,2019 SCC 66,outside,new only,"Hollywood Suite, OUTtv Network Inc., Stingray Digital Group Inc., TV5 Québec Canada, Zoomermedia Ltd. and Pelmorex Weather Networks (Television) Inc.","Association of Canadian Advertisers and the Alliance of Canadian Cinema, Television and Radio Artists",0.33
+37896,2019 SCC 66,outside,new only,Samuelson-Glushko Canadian Internet Policy and Public Interest Clinic,British Columbia International Commercial Arbitration Centre Foundation,0.35
+37896,2019 SCC 66,outside,new only,Canadian Bar Association,Canadian Labour Congress,0.58
+37896,2019 SCC 66,outside,new only,First Nations Child and Family Caring Society of Canada,Ecojustice Canada Society,0.44
+37912,2020 SCC 4,constitutional,old only,Attorney General of Newfoundland and Labrador,Attorney General of Canada,0.69
+37984,2020 SCC 18,charter,old only,"Belleau, Louis",,0.0
+38837,2021 SCC 27,constitutional,new only,Chief Justice,Canadian Council of Chief Judges,0.43
+38837,2021 SCC 27,constitutional,new only,Senior Associate Chief Justice,Canadian Council of Chief Judges,0.51
+38837,2021 SCC 27,constitutional,new only,Associate Chief Justice of the Superior Court of Quebec,Conférence des juges de la Cour du Québec,0.52
+40195,2023 SCC 23,constitutional,new only,Attorney General of Manitoba,Attorney General of Ontario,0.82
+40195,2023 SCC 23,constitutional,new only,Attorney General of Saskatchewan,Attorney General of Quebec,0.69
+39917,2024 SCC 3,charter,old only,Director of Public Prosecutions (Quebec),Director of Public Prosecutions,0.86
+40061,2024 SCC 5,constitutional,new only,Attorney General of Alberta,Attorney General of Manitoba,0.82
+40061,2024 SCC 5,constitutional,new only,First Nations Child & Family Caring Society of Canada,First Nations Family Advocate Office,0.62
+40061,2024 SCC 5,constitutional,new only,Aseniwuche Winewak Nation of Canada,Native Women's Association of Canada,0.56
+40061,2024 SCC 5,constitutional,new only,Assembly of First Nations,"Union of British Columbia Indian Chiefs, First Nations Summit of British Columbia and British Columbia Assembly of First Nations",0.9
+40061,2024 SCC 5,constitutional,new only,Makivik Corporation,Inuvialuit Regional Corporation,0.6
+40061,2024 SCC 5,constitutional,new only,Assembly of First Nations Quebec-Labrador (AFNQL),Council of Yukon First Nations,0.49
+40061,2024 SCC 5,constitutional,new only,First Nations of Quebec and Labrador Health and Social Services Commission (FNQLHSSC),First Nations Family Advocate Office,0.48
