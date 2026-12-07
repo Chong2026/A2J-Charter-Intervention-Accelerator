@@ -209,8 +209,9 @@ def test_parse_public_documents():
     from scc_tracker import parse_public_documents
     page = ["Filed documents", "Memorandums of argument on application for leave to appeal",
             "Memorandums of argument ... will be posted here 30 days after leave", "Downloadable PDFs", "Not available",
+            "Related links", "Accessibility", "Restrictions",
             "Factums on appeal", "The factums ... will be posted here at least 2 weeks before the hearing",
-            "Downloadable PDFs", "Appellant's factum", "Respondent's factum",
+            "Downloadable PDFs", "Appellant's factum", "Respondent's factum", "Related links", "Accessibility",
             "Condensed books", "Downloadable PDFs", "Not available.", "Webcasts", "Not available"]
     assert parse_public_documents(page) == {"memorandums": False, "factums": True, "condensed_books": False}
     assert parse_public_documents(["Docket"]) == {"memorandums": None, "factums": None, "condensed_books": None}

@@ -72,7 +72,7 @@ TRACK_COLUMNS = {"stage": "TEXT", "hearing_date": "TEXT", "judgment_date": "TEXT
                  "tracked_version": "INTEGER", "public_docs": "TEXT"}
 # Bump when the tracker starts reading something new from dockets (2 = counsel and agents),
 # so every case is re-read once on the next run instead of waiting a week.
-TRACK_VERSION = 3  # 3 = which filed documents the SCC has made public
+TRACK_VERSION = 4  # 3 = which filed documents the SCC has made public; 4 = fix for that
 TAG_SEP = " | "
 
 

@@ -239,7 +239,7 @@ def parse_public_documents(lines: list[str]) -> dict:
     heads = {h: k for k, h in PUBLIC_SECTIONS}
     out, current, seen = {k: None for k, _ in PUBLIC_SECTIONS}, None, {}
     for ln in body:
-        if ln in ("Webcasts", "Related links"):
+        if ln == "Webcasts":  # the next section; each sub-section has its own "Related links", so not that
             break
         if ln in heads:
             current = heads[ln]
