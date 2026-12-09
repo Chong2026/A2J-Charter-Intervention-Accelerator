@@ -175,3 +175,14 @@ def test_copy_visualizations_skipped_without_map(tmp_path):
     (tmp_path / "site").mkdir()
     assert build_site.copy_visualizations(tmp_path / "site", tmp_path / "viz") == 0
     assert not (tmp_path / "site" / "analysis.html").exists()
+
+
+def test_subscribe_button_and_agents_page(tmp_path, monkeypatch):
+    make_db(tmp_path / "m.sqlite")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "a"), TODAY, NOW)
+    assert "Get email alerts" not in (tmp_path / "a" / "index.html").read_text(encoding="utf-8")
+    monkeypatch.setenv("SUBSCRIBE_URL", "https://forms.example.org/charter-alerts")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "b"), TODAY, NOW)
+    page = (tmp_path / "b" / "index.html").read_text(encoding="utf-8")
+    assert 'href="https://forms.example.org/charter-alerts">Get email alerts</a>' in page
+    assert (tmp_path / "b" / "agents.html").exists() and 'href="agents.html"' in page

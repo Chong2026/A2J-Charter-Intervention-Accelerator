@@ -66,9 +66,14 @@ def parse_keywords_summary(lines: list[str]) -> tuple[str, str]:
     return keywords, summary
 
 
+# Keywords name the Canadian Charter as "Charter of Rights", "Canadian Charter", or (in newer
+# dockets) as a subject heading of its own: "Charter — Freedom of religion — ...".
+_KEYWORD_CHARTER = re.compile(r"charter of rights|canadian charter|(?:^|[—–-]\s*)charter\s*(?:[—–-]|$)", re.I)
+
+
 def classify_charter(keywords: str, summary: str) -> tuple[int, str]:
     """(is_charter, basis). Keywords are the strongest signal."""
-    if re.search(r"charter of rights", keywords, re.I):
+    if _KEYWORD_CHARTER.search(keywords or ""):
         return 1, "keywords"
     if re.search(r"\bcharter\b", summary, re.I):
         return 1, "summary"

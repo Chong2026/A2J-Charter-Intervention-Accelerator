@@ -23,8 +23,6 @@ How to run (PowerShell, from the repo root; no internet needed):
 """
 import csv
 import json
-import re
-import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -59,46 +57,10 @@ SEQUENTIAL = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", 
 # Charter sections
 # =============================================================================
 
-SECTION_ORDER = ["s. 1", "s. 2(a)", "s. 2(b)", "s. 2(c)", "s. 2(d)", "s. 2", "s. 3", "s. 6", "s. 7", "s. 8",
-                 "s. 9", "s. 10", "s. 11", "s. 12", "s. 13", "s. 14", "s. 15", "s. 16–23", "s. 24(1)",
-                 "s. 24(2)", "s. 24", "s. 25", "s. 27", "s. 28", "s. 32", "s. 33"]
-SECTION_NAMES = {
-    "s. 1": "reasonable limits", "s. 2(a)": "religion", "s. 2(b)": "expression", "s. 2(c)": "assembly",
-    "s. 2(d)": "association", "s. 2": "fundamental freedoms", "s. 3": "voting", "s. 6": "mobility",
-    "s. 7": "life, liberty, security", "s. 8": "search and seizure", "s. 9": "arbitrary detention",
-    "s. 10": "arrest or detention", "s. 11": "persons charged", "s. 12": "cruel and unusual",
-    "s. 13": "self-incrimination", "s. 14": "interpreter", "s. 15": "equality", "s. 16–23": "language rights",
-    "s. 24(1)": "remedies", "s. 24(2)": "exclusion of evidence", "s. 24": "remedies", "s. 25": "Aboriginal rights",
-    "s. 27": "multicultural heritage", "s. 28": "gender equality", "s. 32": "application", "s. 33": "notwithstanding",
-}
-_TAG = re.compile(r"s\.\s*(\d+)(\([a-z0-9]+\))?(?:\s*[–-]\s*(\d+))?")
-
-
-def section_group(tag: str):
-    """'s. 7 – overbreadth' -> 's. 7'; 's. 11(b)' -> 's. 11'; 's. 16–22' -> 's. 16–23'."""
-    t = re.split(r"\s+[–-]\s+", tag.strip())[0]
-    m = _TAG.match(t)
-    if not m:
-        return None
-    num, sub, upto = int(m.group(1)), m.group(2) or "", m.group(3)
-    if upto or 16 <= num <= 23:
-        return "s. 16–23"
-    if num == 2:
-        return f"s. 2{sub}" if sub in ("(a)", "(b)", "(c)", "(d)") else "s. 2"
-    if num == 24:
-        return f"s. 24{sub}" if sub in ("(1)", "(2)") else "s. 24"
-    g = f"s. {num}"
-    return g if g in SECTION_ORDER else None
-
-
-def case_sections(docket_tags: str, cited_tags: str) -> list[str]:
-    groups = {g for t in (docket_tags + "," + cited_tags).split(",") if t.strip()
-              for g in [section_group(t)] if g}
-    if any(g.startswith("s. 2(") for g in groups):
-        groups.discard("s. 2")
-    if any(g.startswith("s. 24(") for g in groups):
-        groups.discard("s. 24")
-    return sorted(groups, key=SECTION_ORDER.index)
+# Section grouping is shared with the Monitor's agent matching (agent_matching.py, repo root).
+import sys
+sys.path.insert(0, str(ROOT))
+from agent_matching import SECTION_NAMES, SECTION_ORDER, case_sections, lawyer_key, section_group  # noqa: E402,F401
 
 
 def label(section: str) -> str:
@@ -112,12 +74,6 @@ def label(section: str) -> str:
 def read(path: Path) -> list[dict]:
     with path.open(encoding="utf-8-sig", newline="") as fh:
         return list(csv.DictReader(fh))
-
-
-def lawyer_key(name: str) -> str:
-    s = unicodedata.normalize("NFKD", name)
-    s = "".join(c for c in s if not unicodedata.combining(c)).casefold()
-    return " ".join(re.sub(r"[^\w\s-]", " ", s).split())
 
 
 def load():

@@ -58,13 +58,24 @@ All four are rebuilt from the cleaned dataset with
   Each case also shows which factums have been filed and whether the SCC has posted
   them, and links the court of appeal decision on CanLII. The public site shows each
   appeal's next step and stage, and `tracker.html` lists every appeal followed so far.
+- **Ottawa agent matching (Stage 2).** Every party before the SCC needs an Ottawa agent.
+  For each Charter appeal open for intervention, the site and the alert email list up to
+  five Ottawa agents (one per firm) who acted for non-government interveners in past
+  Charter cases raising the same sections, with how many such cases, how recently, and
+  for whom. `agents.html` lists all of them and ranks them by section; the network map
+  shows them as a layer (`agent_matching.py`). Whether an agent acted pro bono is not
+  recorded on the docket, so this is a starting point for outreach, not an endorsement.
 - Runs daily on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
-  an alert for each new Charter case. Alerts currently go to the maintainer only;
-  subscriber sign-up is planned.
+  an alert for each new Charter case to the maintainer and to subscribers. Each
+  subscriber can choose Charter sections (e.g. only s. 7 and s. 15) and receives their
+  own email, with the Ottawa agents for each case. Subscribers are kept in the
+  `ALERT_SUBSCRIBERS` secret, one per line (`email` or `email | s. 7, s. 15`), so their
+  addresses are never published; `python run_monitor.py --preview-alerts` prints what each
+  would receive without sending anything. The site's "Get email alerts" button links to
+  the sign-up form set in the `SUBSCRIBE_URL` repository variable.
 
 ## Planned Development (2026–2027)
 
-- Ottawa agent matching layer
 - Expansion to Ontario and BC Courts of Appeal
 - Intervention application toolkit with LLM-assisted drafting
 
@@ -75,6 +86,8 @@ notebooks/       original analysis notebook (SCC Charter cases 2011–2025)
 visualizations/  network map, heatmap and dashboards
 data/            datasets, plus monitor.sqlite (state of the Monitor)
 run_monitor.py   Monitor entry point: feed -> docket pages -> SQLite -> email
+agent_matching.py  Ottawa agents with experience in a case's Charter sections (Stage 2)
+build_site.py    public site: open cases, tracker, Ottawa agents, charts and network map
 scc_parse.py     parsing of SCC decision pages, dockets and scheduling letters
 alerts.py        alert email formatting and sending
 run_weekly.ps1   optional local runner for Windows
@@ -129,16 +142,32 @@ priority email and every Charter case still arrives in the usual alert; with
 uv run --with pytest --with requests --with beautifulsoup4 --with lxml pytest
 ```
 
-**Checking the Charter classifier's accuracy:** `scripts/validate_classifier.py`
-samples known Charter cases from the 402-case dataset plus other dockets, fetches
-their SCC docket pages, and reports accuracy, recall and precision once the other
-dockets have been labelled by hand. See the instructions at the top of the script.
+**Checking the Charter classifier's accuracy:** `python scripts/validate_classifier.py reclassified`
+runs the Monitor's classifier over the cached docket pages of the 872 SCC cases
+(2011–2025) hand-reviewed in the Charter reclassification, with no internet needed.
+Current result: precision 97.6% (204 of 209 flags are Charter cases), recall 79.1%
+(204 of 258 Charter cases flagged), accuracy 93.2%. Every case and its result is
+written to `data/classifier_validation_reclassified.csv`. The recall figure is on the
+generous side: the "core" tier of the answer key was itself partly drawn from the
+Registry keywords. For the 21 "argued" cases (Charter argued in the judgment but not
+in the keywords or catchwords) the classifier catches only 5. The older `sample` / `score`
+steps (a hand-labelled sample of fresh dockets) are described at the top of the script.
 
 ## License
 
 Code: MIT License — open for use, adaptation, and contribution.
-Any datasets published by this project will be released under CC-BY or CC0, as
-noted in each dataset's documentation.
+
+Data: the tables in `data/clean/` are released under the
+[Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The licence covers this project's own work: the Charter classification, the
+cleaned and merged intervener names, intervener types and counts. The docket
+information in the tables (parties, interveners, counsel, dates) is reproduced
+from the [Supreme Court of Canada website](https://www.scc-csc.ca/) and remains
+subject to the Court's [terms and conditions](https://scc-csc.ca/resources-ressources/terms-avis/),
+which allow non-commercial reproduction. The tables are not an official version
+of the Court's records and are not made in affiliation with, or with the
+endorsement of, the Supreme Court of Canada. Each case links to its docket at
+`docket_url`. See `docs/DATA_SOURCES.md` for every source and its terms.
 
 ## Acknowledgements
 

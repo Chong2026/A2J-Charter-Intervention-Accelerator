@@ -1,0 +1,873 @@
+docket,citation,case_name,decision_date,tier,manual_label,predicted,basis,result,has_keywords
+32987,2011 SCC 3,Canadian Broadcasting Corp. v. The Queen,2011-01-28,core,charter,1,summary,caught,0
+33092,2011 SCC 5,R. v. Caron,2011-02-04,core,charter,1,summary,caught,0
+33551,2011 SCC 24,Alberta v. Elder Advocates of Alberta Society,2011-05-12,argued,charter,1,summary,caught,0
+33651,2012 SCC 10,Halifax (Regional Municipality) v. Nova Scotia (Human Rights Commission),2012-03-16,core,charter,1,summary,caught,0
+33594,2012 SCC 12,Doré v. Barreau du Québec,2012-03-22,core,charter,1,summary,caught,0
+34054,2012 SCC 44,R. v. Bellusci,2012-08-03,core,charter,0,,MISSED,0
+33981,2012 SCC 45,Canada (Attorney General) v. Downtown Eastside Sex Workers United Against Violence Society,2012-09-21,core,charter,1,summary,caught,0
+33754,2012 SCC 49,R. v. Prokofiew,2012-10-12,core,charter,1,summary,caught,0
+33676,2013 SCC 11,Saskatchewan (Human Rights Commission) v. Whatcott,2013-02-27,core,charter,0,,MISSED,0
+34871,2013 SCC 54,R. v. R.L.,2013-10-18,core,charter,1,summary,caught,0
+35327,2014 SCC 4,R. v. Davis,2014-01-17,core,charter,1,summary,caught,0
+35372,2014 SCC 6,R. v. Auclair,2014-01-21,core,charter,1,summary,caught,0
+34819,2014 SCC 13,Bernard v. Canada (Attorney General),2014-02-07,core,charter,1,summary,caught,0
+34824,2014 SCC 16,R. v. Babos,2014-02-21,core,charter,1,summary,caught,0
+34609,2014 SCC 24,Mission Institution v. Khela,2014-03-27,core,charter,1,summary,caught,0
+35049,2014 SCC 52,R. v. Hart,2014-07-31,core,charter,1,summary,caught,0
+35315,2014 SCC 59,Trial Lawyers Association of British Columbia v. British Columbia (Attorney General),2014-10-02,core,charter,1,summary,caught,0
+35215,2014 SCC 68,Febles v. Canada (Citizenship and Immigration),2014-10-30,core,charter,1,summary,caught,0
+35201,2015 SCC 12,Loyola High School v. Quebec (Attorney General),2015-03-19,core,charter,1,summary,caught,0
+35971,2015 SCC 40,R. v. Simpson,2015-07-30,core,charter,1,summary,caught,0
+35388,2015 SCC 58,B010 v. Canada (Citizenship and Immigration),2015-11-27,core,charter,1,summary,caught,0
+36165,2016 SCC 39,Conférence des juges de paix magistrats du Québec v. Quebec (Attorney General),2016-10-14,core,charter,1,summary,caught,0
+36771,2017 SCC 37,R. v. Alex,2017-07-06,core,charter,1,summary,caught,0
+37360,2018 SCC 5,R. v. Canadian Broadcasting Corp.,2018-02-09,argued,charter,1,summary,caught,0
+37250,2018 SCC 16,Office of the Children’s Lawyer v. Balev,2018-04-20,core,charter,1,summary,caught,0
+37347,2018 SCC 17,Quebec (Attorney General) v. Alliance du personnel professionnel et technique de la santé et des services sociaux,2018-05-10,core,charter,1,summary,caught,0
+37002,2018 SCC 18,Centrale des syndicats du Québec v. Quebec (Attorney General),2018-05-10,core,charter,1,summary,caught,0
+37273,2018 SCC 26,Highwood Congregation of Jehovah’s Witnesses (Judicial Committee) v. Wall,2018-05-31,argued,charter,1,summary,caught,0
+37208,2018 SCC 31,Canada (Canadian Human Rights Commission) v. Canada (Attorney General),2018-06-14,core,charter,1,summary,caught,0
+37642,2018 SCC 50,Mazraani v. Industrial Alliance Insurance and Financial Services Inc.,2018-11-16,core,charter,0,,MISSED,1
+38308,2019 SCC 2,R. v. Beaudry,2019-01-14,core,charter,1,keywords,caught,1
+38512,2019 SCC 23,R. v. D'Amico,2019-04-11,core,charter,1,keywords,caught,1
+37770,2019 SCC 29,Canada (Public Safety and Emergency Preparedness) v. Chhina,2019-05-10,core,charter,1,summary,caught,1
+38114,2019 SCC 44,Denis v. Côté,2019-09-27,core,charter,1,keywords,caught,1
+38087,2019 SCC 45,Fleming v. Ontario,2019-10-04,core,charter,1,keywords,caught,1
+38188,2019 SCC 54,R. v. Javanmardi,2019-11-14,incidental,not,1,keywords,FALSE ALARM,1
+38577,2020 SCC 2,R. v. Doonanco,2020-02-18,core,charter,0,,MISSED,1
+39094,2021 SCC 22,Ethiopian Orthodox Tewahedo Church of Canada St. Mary Cathedral v. Aga,2021-05-21,core,charter,1,keywords,caught,1
+38992,2021 SCC 33,Canadian Broadcasting Corp. v. Manitoba,2021-09-24,argued,charter,1,keywords,caught,1
+39277,2021 SCC 48,R. v. Albashir,2021-11-19,core,charter,1,summary,caught,1
+39430,2022 SCC 27,British Columbia (Attorney General) v. Council of Canadians with Disabilities,2022-06-23,core,charter,1,keywords,caught,1
+39350,2022 SCC 35,R. v. Tessier,2022-10-14,core,charter,0,,MISSED,1
+40045,2023 SCC 6,R. v. Downes,2023-03-10,core,charter,1,keywords,caught,1
+39635,2023 SCC 11,R. v. Haevischer,2023-04-28,core,charter,1,keywords,caught,1
+40371,2024 SCC 21,Canadian Broadcasting Corp. v. Named Person,2024-06-07,core,charter,1,keywords,caught,1
+40662,2025 SCC 22,R. v. Varennes,2025-07-11,core,charter,0,,MISSED,1
+33976,2012 SCC 47,R. v. Mabior,2012-10-05,argued,charter,0,,MISSED,0
+34845,2012 SCC 55,Opitz v. Wrzesnewskyj,2012-10-25,core,charter,0,,MISSED,0
+33640,2012 SCC 58,R. v. Dineley,2012-11-02,core,charter,0,,MISSED,0
+34252,2013 SCC 16,R. v. TELUS Communications Co.,2013-03-27,core,charter,0,,MISSED,0
+34908,2013 SCC 42,Conseil scolaire francophone de la Colombie‑Britannique v. British Columbia,2013-07-26,core,charter,1,summary,caught,0
+34317,2013 SCC 43,Ontario v. Criminal Lawyers’ Association of Ontario,2013-08-01,core,charter,0,,MISSED,0
+34466,2013 SCC 73,Cinar Corporation v. Robinson,2013-12-23,none,not,0,,ignored,0
+35487,2014 SCC 28,R. v. Clarke,2014-04-11,argued,charter,0,,MISSED,0
+35496,2015 SCC 16,Mouvement laïque québécois v. Saguenay (City),2015-04-15,core,charter,0,,MISSED,0
+35626,2015 SCC 27,R. v. St-Cloud,2015-05-15,core,charter,0,,MISSED,0
+35613,2015 SCC 35,Hinse v. Canada (Attorney General),2015-06-19,none,not,0,,ignored,0
+35625,2015 SCC 39,Quebec (Commission des droits de la personne et des droits de la jeunesse) v. Bombardier Inc. (Bombardier Aerospace Training Center),2015-07-23,none,not,1,summary,FALSE ALARM,0
+35959,2015 SCC 47,Wilson v. British Columbia (Superintendent of Motor Vehicles),2015-10-16,argued,charter,0,,MISSED,0
+35838,2015 SCC 62,M.M. v. United States of America,2015-12-11,core,charter,0,,MISSED,0
+35590,2016 SCC 21,Canada (National Revenue) v. Thompson,2016-06-03,core,charter,0,,MISSED,0
+36605,2018 SCC 3,"Quebec (Commission des normes, de l’équité, de la santé et de la sécurité du travail) v. Caron",2018-02-01,argued,charter,1,summary,caught,0
+37112,2018 SCC 27,Groia v. Law Society of Upper Canada,2018-06-01,argued,charter,0,,MISSED,0
+37543,2018 SCC 39,Chagnon v. Syndicat de la fonction publique et parapublique du Québec,2018-10-05,argued,charter,0,,MISSED,1
+37441,2018 SCC 40,Mikisew Cree First Nation v. Canada (Governor General in Council),2018-10-11,argued,charter,0,,MISSED,1
+37395,2018 SCC 44,R. v. Gubbins,2018-10-26,core,charter,0,,MISSED,1
+37833,2019 SCC 10,R. v. Jarvis,2019-02-14,core,charter,0,,MISSED,1
+37791,2019 SCC 51,R. v. Rafilovich,2019-11-08,core,charter,0,,MISSED,1
+37912,2020 SCC 4,Newfoundland and Labrador (Attorney General) v. Uashaunnuat (Innu of Uashat and of Mani‑Utenam),2020-02-21,incidental,not,0,,ignored,1
+37919,2020 SCC 5,Nevsun Resources Ltd. v. Araya,2020-02-28,incidental,not,0,,ignored,1
+38165,2020 SCC 11,R. v. Ahmad,2020-05-29,core,charter,0,,MISSED,1
+38540,2020 SCC 14,R. v. Zora,2020-06-18,core,charter,0,,MISSED,1
+38687,2021 SCC 18,Ontario (Attorney General) v. Clark,2021-04-30,core,charter,1,summary,caught,1
+38755,2021 SCC 23,MediaQMI inc. v. Kamel,2021-05-28,argued,charter,0,,MISSED,1
+39041,2021 SCC 43,Ward v. Quebec (Commission des droits de la personne et des droits de la jeunesse),2021-10-29,core,charter,1,summary,caught,1
+39340,2022 SCC 29,Law Society of Saskatchewan v. Abrametz,2022-07-08,argued,charter,0,,MISSED,1
+39287,2022 SCC 33,R. v. Kirkpatrick,2022-07-29,argued,charter,0,,MISSED,1
+39594,2022 SCC 36,Annapolis Group Inc. v. Halifax Regional Municipality,2022-10-21,incidental,not,0,,ignored,1
+39680,2023 SCC 9,R. v. Breault,2023-04-13,core,charter,0,,MISSED,1
+40332,2024 SCC 16,R. v. Tayo Tompouba,2024-05-03,argued,charter,0,,MISSED,1
+40428,2024 SCC 35,R. v. Archambault,2024-11-01,core,charter,0,,MISSED,1
+40868,2025 SCC 23,R. v. I.M.,2025-07-18,core,charter,0,,MISSED,1
+41132,2025 SCC 38,Dorsey v. Canada (Attorney General),2025-11-21,core,charter,0,,MISSED,1
+41186,2025 SCC 43,R. v. Carignan,2025-12-12,core,charter,1,summary,caught,1
+32931,2011 SCC 9,Bou Malhab v. Diffusion Métromédia CMR inc.,2011-02-17,argued,charter,0,,MISSED,0
+33648,2011 SCC 52,British Columbia (Workers' Compensation Board) v. Figliola,2011-10-27,core,charter,0,,MISSED,0
+33687,2011 SCC 58,R. v. Bouchard-Lebrun,2011-11-30,incidental,not,0,,ignored,0
+33650,2012 SCC 13,R. v. Ipeelee,2012-03-23,incidental,not,0,,ignored,0
+34582,2012 SCC 56,R. v. Boudreault,2012-10-26,core,charter,0,,MISSED,0
+34090,2012 SCC 73,R. v. Yumnu,2012-12-21,core,charter,0,,MISSED,0
+34272,2013 SCC 3,R. v. Ryan,2013-01-18,core,charter,0,,MISSED,0
+34621,2013 SCC 71,Wood v. Schaeffer,2013-12-19,incidental,not,0,,ignored,0
+35176,2014 SCC 19,R. v. Hutchinson,2014-03-07,incidental,not,0,,ignored,0
+34986,2014 SCC 44,Tsilhqot’in Nation v. British Columbia,2014-06-26,incidental,not,0,,ignored,0
+35226,2014 SCC 66,Imperial Oil v. Jacques,2014-10-17,argued,charter,0,,MISSED,0
+35100,2014 SCC 67,Thibodeau v. Air Canada,2014-10-28,core,charter,0,,MISSED,0
+36435,2016 SCC 33,R. v. Villaroman,2016-07-29,core,charter,0,,MISSED,0
+36636,2017 SCC 30,Stewart v. Elk Valley Coal Corp.,2017-06-15,incidental,not,0,,ignored,0
+36784,2017 SCC 50,Tran v. Canada (Public Safety and Emergency Preparedness),2017-10-19,argued,charter,0,,MISSED,0
+37760,2018 SCC 54,R. v. Cyr-Langlois,2018-12-06,core,charter,0,,MISSED,1
+37707,2019 SCC 6,R. v. Calnen,2019-02-01,argued,charter,0,,MISSED,1
+37869,2019 SCC 18,R. v. Myers,2019-03-28,core,charter,0,,MISSED,1
+37769,2019 SCC 33,R. v. Barton,2019-05-24,core,charter,0,,MISSED,1
+38286,2019 SCC 41,R. v. R.V.,2019-07-31,core,charter,0,,MISSED,1
+37861,2019 SCC 49,R.S. v. P.R.,2019-10-25,core,charter,0,,MISSED,1
+38066,2019 SCC 57,Montréal (City) v. Octane Stratégie inc.,2019-11-22,none,not,0,,ignored,1
+38012,2019 SCC 59,Kosoian v. Société de transport de Montréal,2019-11-29,incidental,not,0,,ignored,1
+37748,2019 SCC 65,Canada (Minister of Citizenship and Immigration) v. Vavilov,2019-12-19,core,charter,0,,MISSED,1
+38478,2020 SCC 17,Reference re Genetic Non‑Discrimination Act,2020-07-10,incidental,not,0,,ignored,1
+38376,2020 SCC 22,1704604 Ontario Ltd. v. Pointes Protection Association,2020-09-10,core,charter,0,,MISSED,1
+37898,2020 SCC 30,Desjardins Financial Services Firm Inc. v. Asselin,2020-10-30,none,not,0,,ignored,1
+38734,2021 SCC 17,R. v. Desautel,2021-04-23,incidental,not,0,,ignored,1
+38695,2021 SCC 25,Sherman Estate v. Donovan,2021-06-11,argued,charter,0,,MISSED,1
+38837,2021 SCC 27,"Reference re Code of Civil Procedure (Que.), art. 35",2021-06-30,none,not,0,,ignored,1
+37878,2021 SCC 42,Northern Regional Health Authority v. Horrocks,2021-10-22,incidental,not,0,,ignored,1
+39875,2022 SCC 51,F. v. N.,2022-12-02,argued,charter,0,,MISSED,1
+39796,2023 SCC 14,Hansman v. Neufeld,2023-05-19,core,charter,0,,MISSED,1
+40175,2023 SCC 22,La Presse inc. v. Quebec,2023-10-06,incidental,not,0,,ignored,1
+40095,2024 SCC 7,R. v. Kruk,2024-03-08,incidental,not,0,,ignored,1
+40956,2025 SCC 16,R. v. J.W.,2025-05-23,incidental,not,0,,ignored,1
+40780,2025 SCC 18,R. v. Bouvette,2025-06-06,core,charter,0,,MISSED,1
+40781,2025 SCC 26,R. v. Bharwani,2025-07-25,incidental,not,0,,ignored,1
+41153,2025 SCC 35,R. v. Rousselle,2025-11-14,incidental,not,0,,ignored,1
+33884,2012 SCC 4,Reference re Broadcasting Act,2012-02-09,none,not,0,,ignored,0
+34053,2013 SCC 9,R. v. Named Person B,2013-02-22,none,not,0,,ignored,0
+32920,2011 SCC 2,Canadian Broadcasting Corp. v. Canada (Attorney General),2011-01-28,core,charter,1,summary,caught,0
+33066,2011 SCC 6,R. v. Ahmad,2011-02-10,core,charter,1,summary,caught,0
+33039,2011 SCC 12,Withler v. Canada (Attorney General),2011-03-04,core,charter,1,summary,caught,0
+32968,2011 SCC 20,Ontario (Attorney General) v. Fraser,2011-04-29,core,charter,1,summary,caught,0
+33914,2011 SCC 21,R. v. Loewen,2011-05-05,core,charter,1,summary,caught,0
+33916,2011 SCC 32,R. v. Campbell,2011-06-23,core,charter,1,summary,caught,0
+33476,2011 SCC 34,R. v. Nixon,2011-06-24,core,charter,1,summary,caught,0
+33340,2011 SCC 37,Alberta (Aboriginal Affairs and Northern Development) v. Cunningham,2011-07-21,core,charter,1,summary,caught,0
+33556,2011 SCC 44,Canada (Attorney General) v. PHS Community Services Society,2011-09-30,core,charter,1,summary,caught,0
+33645,2011 SCC 46,R. v. Côté,2011-10-14,core,charter,1,summary,caught,0
+33965,2011 SCC 49,R. v. Whyte,2011-10-20,core,charter,1,summary,caught,0
+33678,2012 SCC 7,S.L. v. Commission scolaire des Chênes,2012-02-17,core,charter,1,summary,caught,0
+33751,2012 SCC 16,R. v. Tse,2012-04-13,core,charter,1,summary,caught,0
+34268,2012 SCC 53,R. v. Cole,2012-10-19,core,charter,1,summary,caught,0
+33970,2012 SCC 57,R. v. St‑Onge Lamoureux,2012-11-02,core,charter,1,summary,caught,0
+34228,2012 SCC 59,R. v. Nedelcu,2012-11-07,core,charter,1,summary,caught,0
+34349,2012 SCC 66,R. v. Aucoin,2012-11-30,core,charter,1,summary,caught,0
+34009,2012 SCC 70,Sriskandarajah v. United States of America,2012-12-14,core,charter,1,summary,caught,0
+34103,2012 SCC 69,R. v. Khawaja,2012-12-14,core,charter,1,summary,caught,0
+33989,2012 SCC 72,R. v. N.S.,2012-12-20,core,charter,1,summary,caught,0
+33990,2013 SCC 5,Quebec (Attorney General) v. A,2013-01-25,core,charter,1,summary,caught,0
+34650,2013 SCC 23,R. v. MacIntosh,2013-04-22,core,charter,1,summary,caught,0
+34229,2013 SCC 25,R. v. Levkovic,2013-05-03,core,charter,1,summary,caught,0
+34128,2013 SCC 47,Divito v. Canada (Public Safety and Emergency Preparedness),2013-09-19,core,charter,1,summary,caught,0
+34397,2013 SCC 50,R. v. MacKenzie,2013-09-27,core,charter,1,summary,caught,0
+34524,2013 SCC 49,R. v. Chehil,2013-09-27,core,charter,1,summary,caught,0
+34687,2013 SCC 60,R. v. Vu,2013-11-07,core,charter,1,summary,caught,0
+34890,2013 SCC 62,"Alberta (Information and Privacy Commissioner) v. United Food and Commercial Workers, Local 401",2013-11-15,core,charter,1,summary,caught,0
+34788,2013 SCC 72,Canada (Attorney General) v. Bedford,2013-12-20,core,charter,1,summary,caught,0
+34914,2014 SCC 3,R. v. MacDonald,2014-01-17,core,charter,1,summary,caught,0
+35411,2014 SCC 9,R. v. Koczab,2014-01-22,core,charter,1,summary,caught,0
+35024,2014 SCC 20,Canada (Attorney General) v. Whaling,2014-03-20,core,charter,1,summary,caught,0
+34884,2014 SCC 37,Canada (Citizenship and Immigration) v. Harkat,2014-05-14,core,charter,1,summary,caught,0
+35246,2014 SCC 41,R. v. Anderson,2014-06-06,core,charter,1,summary,caught,0
+34644,2014 SCC 43,R. v. Spencer,2014-06-13,core,charter,1,summary,caught,0
+35609,2014 SCC 50,R. v. Taylor,2014-07-18,core,charter,1,summary,caught,0
+35132,2014 SCC 54,R. v. Mian,2014-09-12,core,charter,1,summary,caught,0
+35093,2014 SCC 58,R. v. Mack,2014-09-26,core,charter,1,summary,caught,0
+34930,2014 SCC 60,R. v. Conception,2014-10-03,core,charter,1,summary,caught,0
+35034,2014 SCC 62,Kazemi Estate v. Islamic Republic of Iran,2014-10-10,core,charter,1,summary,caught,0
+35644,2014 SCC 63,R. v. Mohamed,2014-10-10,core,charter,1,summary,caught,0
+35072,2014 SCC 72,Wakeling v. United States of America,2014-11-14,core,charter,1,summary,caught,0
+35822,2014 SCC 74,R. v. Day,2014-12-09,core,charter,1,summary,caught,0
+35298,2014 SCC 77,R. v. Fearon,2014-12-11,core,charter,1,summary,caught,0
+35424,2015 SCC 2,Meredith v. Canada (Attorney General),2015-01-16,core,charter,1,summary,caught,0
+34948,2015 SCC 1,Mounted Police Association of Ontario v. Canada (Attorney General),2015-01-16,core,charter,1,summary,caught,0
+35423,2015 SCC 4,Saskatchewan Federation of Labour v. Saskatchewan,2015-01-30,core,charter,1,summary,caught,0
+35591,2015 SCC 5,Carter v. Canada (Attorney General),2015-02-06,core,charter,1,summary,caught,0
+35399,2015 SCC 7,Canada (Attorney General) v. Federation of Law Societies of Canada,2015-02-13,core,charter,1,summary,caught,0
+36017,2015 SCC 13,R. v. Sanghera,2015-03-23,core,charter,1,summary,caught,0
+35678,2015 SCC 15,R. v. Nur,2015-04-14,core,charter,1,summary,caught,0
+35619,2015 SCC 21,Association des parents de l’école Rose‑des‑vents v. British Columbia (Education),2015-04-24,core,charter,1,summary,caught,0
+35745,2015 SCC 24,Henry v. British Columbia (Attorney General),2015-05-01,core,charter,1,summary,caught,0
+35823,2015 SCC 25,"Yukon Francophone School Board, Education Area #23 v. Yukon (Attorney General)",2015-05-14,core,charter,1,summary,caught,0
+35475,2015 SCC 28,R. v. Kokopenace,2015-05-21,core,charter,1,summary,caught,0
+35518,2015 SCC 30,Kahkewistahaw First Nation v. Taypotat,2015-05-28,core,charter,1,summary,caught,0
+36059,2015 SCC 34,R. v. Smith,2015-06-11,core,charter,1,summary,caught,0
+35519,2015 SCC 41,Guindon v. Canada,2015-07-31,core,charter,1,summary,caught,0
+35864,2015 SCC 46,Goodwin v. British Columbia (Superintendent of Motor Vehicles),2015-10-16,core,charter,1,summary,caught,0
+35755,2015 SCC 55,R. v. Moriarity,2015-11-19,core,charter,1,summary,caught,0
+35958,2015 SCC 59,R. v. Appulonappa,2015-11-27,core,charter,1,summary,caught,0
+36581,2016 SCC 6,R. v. Gagnon,2016-02-24,core,charter,1,summary,caught,0
+35982,2016 SCC 13,R. v. Lloyd,2016-04-15,core,charter,1,summary,caught,0
+36162,2016 SCC 14,R. v. Safarzadeh‑Markhali,2016-04-15,core,charter,1,summary,caught,0
+35892,2016 SCC 20,Canada (Attorney General) v. Chambre des notaires du Québec,2016-06-03,core,charter,1,summary,caught,0
+36328,2016 SCC 24,R. v. Saeed,2016-06-23,core,charter,1,summary,caught,0
+36792,2016 SCC 26,R. v. Vassell,2016-06-30,core,charter,1,summary,caught,0
+36112,2016 SCC 28,R. v. Williamson,2016-07-08,core,charter,1,summary,caught,0
+36068,2016 SCC 27,R. v. Jordan,2016-07-08,core,charter,1,summary,caught,0
+36200,2016 SCC 31,R. v. K.R.J.,2016-07-21,core,charter,1,summary,caught,0
+36466,2016 SCC 32,R. v. Cawthorne,2016-07-22,core,charter,1,summary,caught,0
+36777,2016 SCC 40,R. v. Rowson,2016-10-14,core,charter,1,summary,caught,0
+36816,2016 SCC 46,R. v. Diamond,2016-11-03,core,charter,1,summary,caught,0
+36500,2016 SCC 49,British Columbia Teachers' Federation v. British Columbia,2016-11-10,core,charter,1,summary,caught,0
+36167,2017 SCC 1,Ernst v. Alberta Energy Regulator,2017-01-13,core,charter,1,summary,caught,0
+36813,2017 SCC 3,R. v. Clark,2017-01-19,core,charter,1,summary,caught,0
+36495,2017 SCC 6,B.C. Freedom of Information and Privacy Association v. British Columbia (Attorney General),2017-01-26,core,charter,1,summary,caught,0
+36866,2017 SCC 14,R. v. Aitkens,2017-02-24,core,charter,1,summary,caught,0
+36865,2017 SCC 13,R. v. Peers,2017-02-24,core,charter,1,summary,caught,0
+36472,2017 SCC 15,R. v. Paterson,2017-03-17,core,charter,1,summary,caught,0
+37320,2017 SCC 24,Lajeunesse (Re),2017-04-21,core,charter,1,summary,caught,0
+37314,2017 SCC 25,R. v. Hunt,2017-04-27,core,charter,1,summary,caught,0
+36783,2017 SCC 27,R. v. Antic,2017-06-01,core,charter,1,summary,caught,0
+37310,2017 SCC 31,R. v. Cody,2017-06-16,core,charter,1,keywords,caught,1
+36981,2017 SCC 44,India v. Badesha,2017-09-08,core,charter,1,summary,caught,0
+36664,2017 SCC 54,"Ktunaxa Nation v. British Columbia (Forests, Lands and Natural Resource Operations)",2017-11-02,core,charter,1,summary,caught,0
+37014,2017 SCC 55,Association of Justice Counsel v. Canada (Attorney General),2017-11-03,core,charter,1,summary,caught,0
+37118,2017 SCC 59,R. v. Marakah,2017-12-08,core,charter,1,summary,caught,0
+37194,2017 SCC 60,R. v. Jones,2017-12-08,core,charter,1,summary,caught,0
+37168,2017 SCC 64,R. v. Boutilier,2017-12-21,core,charter,1,summary,caught,0
+37756,2018 SCC 7,R. v. G.T.D.,2018-02-14,core,charter,1,keywords,caught,1
+37233,2018 SCC 30,Ewert v. Canada,2018-06-13,core,charter,1,summary,caught,0
+37318,2018 SCC 32,Law Society of British Columbia v. Trinity Western University,2018-06-15,core,charter,1,summary,caught,0
+37209,2018 SCC 33,Trinity Western University v. Law Society of Upper Canada,2018-06-15,core,charter,1,keywords,caught,1
+37574,2018 SCC 53,R. v. Vice Media Canada Inc.,2018-11-30,core,charter,1,keywords,caught,1
+37676,2018 SCC 56,R. v. Reeves,2018-12-13,core,charter,1,keywords,caught,1
+38213,2018 SCC 57,R. v. Culotta,2018-12-13,core,charter,1,keywords,caught,1
+37427,2018 SCC 58,R. v. Boudreault,2018-12-14,core,charter,1,keywords,caught,1
+36645,2019 SCC 1,Frank v. Canada (Attorney General),2019-01-11,core,charter,1,keywords,caught,1
+37596,2019 SCC 7,R. v. Bird,2019-02-08,core,charter,1,keywords,caught,1
+37687,2019 SCC 15,R. v. Morrison,2019-03-15,core,charter,1,keywords,caught,1
+37518,2019 SCC 22,R. v. Mills,2019-04-18,core,charter,1,keywords,caught,1
+38461,2019 SCC 32,R. v. Omar,2019-05-22,core,charter,1,keywords,caught,1
+37971,2019 SCC 34,R. v. Le,2019-05-31,core,charter,1,keywords,caught,1
+37701,2019 SCC 40,R. v. Stillman,2019-07-26,core,charter,1,keywords,caught,1
+37994,2019 SCC 47,R. v. Poulin,2019-10-11,core,charter,1,keywords,caught,1
+38616,2019 SCC 52,R. v. James,2019-11-08,core,charter,1,keywords,caught,1
+38292,2019 SCC 55,R. v. K.J.M.,2019-11-15,core,charter,1,keywords,caught,1
+38532,2020 SCC 7,R. v. K.G.K.,2020-03-20,core,charter,1,keywords,caught,1
+38332,2020 SCC 13,Conseil scolaire francophone de la Colombie‑Britannique v. British Columbia,2020-06-12,core,charter,1,keywords,caught,1
+37984,2020 SCC 18,R. v. Thanabalasingham,2020-07-17,core,charter,1,keywords,caught,1
+38785,2020 SCC 27,R. v. Reilly,2020-10-13,core,charter,1,keywords,caught,1
+38505,2020 SCC 28,Fraser v. Canada (Attorney General),2020-10-16,core,charter,1,keywords,caught,1
+38613,2020 SCC 32,Quebec (Attorney General) v. 9147-0732 Québec inc.,2020-11-05,core,charter,1,keywords,caught,1
+38585,2020 SCC 38,Ontario (Attorney General) v. G,2020-11-20,core,charter,1,keywords,caught,1
+39110,2021 SCC 2,R. v. Yusuf,2021-01-19,core,charter,1,keywords,caught,1
+38546,2021 SCC 19,R. v. C.P.,2021-05-07,core,charter,1,keywords,caught,1
+39062,2021 SCC 26,R. v. Chouhan,2021-06-25,core,charter,1,keywords,caught,1
+38921,2021 SCC 34,Toronto (City) v. Ontario (Attorney General),2021-10-01,core,charter,1,keywords,caught,1
+39531,2021 SCC 38,R. v. Reilly,2021-10-14,core,charter,1,keywords,caught,1
+39577,2021 SCC 52,R. v. Lai,2021-12-08,core,charter,1,keywords,caught,1
+39590,2022 SCC 1,R. v. Ali,2022-01-14,core,charter,1,keywords,caught,1
+39710,2022 SCC 2,R. v. Boulanger,2022-02-09,core,charter,1,keywords,caught,1
+39381,2022 SCC 3,R. v. Ste-Marie,2022-02-10,core,charter,1,keywords,caught,1
+39416,2022 SCC 11,R. v. Stairs,2022-04-08,core,charter,1,keywords,caught,1
+39525,2022 SCC 12,R. v. Tim,2022-04-14,core,charter,1,keywords,caught,1
+39330,2022 SCC 16,R. v. Dussault,2022-04-29,core,charter,1,keywords,caught,1
+39267,2022 SCC 17,R. v. J.F.,2022-05-06,core,charter,1,keywords,caught,1
+39781,2022 SCC 18,R. v. Brown,2022-05-13,core,charter,1,keywords,caught,1
+39270,2022 SCC 19,R. v. Sullivan,2022-05-13,core,charter,1,keywords,caught,1
+39629,2022 SCC 21,R. v. Safdar,2022-05-18,core,charter,1,keywords,caught,1
+39544,2022 SCC 23,R. v. Bissonnette,2022-05-27,core,charter,1,keywords,caught,1
+39133,2022 SCC 28,R. v. J.J.,2022-06-30,core,charter,1,keywords,caught,1
+39570,2022 SCC 32,R. v. Lafrance,2022-07-22,core,charter,1,keywords,caught,1
+39360,2022 SCC 38,R. v. Ndhlovu,2022-10-28,core,charter,1,keywords,caught,1
+39346,2022 SCC 39,R. v. Sharma,2022-11-04,core,charter,1,keywords,caught,1
+39480,2022 SCC 54,R. v. Beaver,2022-12-09,core,charter,1,keywords,caught,1
+39438,2023 SCC 3,R. v. Hilbach,2023-01-27,core,charter,1,keywords,caught,1
+39338,2023 SCC 2,R. v. Hills,2023-01-27,core,charter,1,keywords,caught,1
+39543,2023 SCC 4,R. v. McGregor,2023-02-17,core,charter,1,keywords,caught,1
+39826,2023 SCC 8,R. v. McColman,2023-03-23,core,charter,1,keywords,caught,1
+40097,2023 SCC 12,R. v. Hanan,2023-05-05,core,charter,1,keywords,caught,1
+39749,2023 SCC 17,Canadian Council for Refugees v. Canada (Citizenship and Immigration),2023-06-16,core,charter,1,keywords,caught,1
+39935,2023 SCC 26,R. v. Bertrand Marchand,2023-11-03,core,charter,1,keywords,caught,1
+40117,2023 SCC 30,R. v. Zacharias,2023-12-01,core,charter,1,keywords,caught,1
+39915,2023 SCC 31,"Commission scolaire francophone des Territoires du Nord-Ouest v. Northwest Territories (Education, Culture and Employment)",2023-12-08,core,charter,1,keywords,caught,1
+39917,2024 SCC 3,R. v. Brunelle,2024-01-26,core,charter,1,keywords,caught,1
+40269,2024 SCC 6,R. v. Bykovets,2024-03-01,core,charter,1,keywords,caught,1
+39856,2024 SCC 10,Dickson v. Vuntut Gwitchin First Nation,2024-03-28,core,charter,1,keywords,caught,1
+40123,2024 SCC 13,Société des casinos du Québec inc. v. Association des cadres de la Société des casinos du Québec,2024-04-19,core,charter,1,keywords,caught,1
+39820,2024 SCC 15,R. v. Edwards,2024-04-26,core,charter,1,keywords,caught,1
+40360,2024 SCC 22,York Region District School Board v. Elementary Teachers’ Federation of Ontario,2024-06-21,core,charter,1,keywords,caught,1
+40241,2024 SCC 26,Canada (Attorney General) v. Power,2024-07-19,core,charter,1,keywords,caught,1
+40937,2024 SCC 33,R. v. Sabiston,2024-10-11,core,charter,1,keywords,caught,1
+40465,2024 SCC 42,R. v. Campbell,2024-12-06,core,charter,1,keywords,caught,1
+40725,2025 SCC 5,Ontario (Attorney General) v. Working Families Coalition (Canada) Inc.,2025-03-07,core,charter,1,keywords,caught,1
+40608,2025 SCC 6,John Howard Society of Saskatchewan v. Saskatchewan (Attorney General),2025-03-14,core,charter,1,keywords,caught,1
+41017,2025 SCC 25,R. v. Kloubakov,2025-07-24,core,charter,1,keywords,caught,1
+40990,2025 SCC 32,R. v. Wilson,2025-10-24,core,charter,1,keywords,caught,1
+40882,2025 SCC 33,Quebec (Attorney General) v. Senneville,2025-10-31,core,charter,1,keywords,caught,1
+33266,2011 SCC 18,British Columbia (Attorney General) v. Malik,2011-04-21,incidental,not,0,,ignored,0
+33300,2011 SCC 25,Canada (Information Commissioner) v. Canada (Minister of National Defence),2011-05-13,incidental,not,0,,ignored,0
+33817,2011 SCC 29,R. v. O'Brien,2011-06-09,incidental,not,0,,ignored,0
+33412,2011 SCC 47,Crookes v. Newton,2011-10-19,incidental,not,0,,ignored,0
+33762,2011 SCC 48,R. v. Katigbak,2011-10-20,incidental,not,0,,ignored,0
+33727,2011 SCC 51,R. v. Barros,2011-10-26,incidental,not,1,summary,FALSE ALARM,0
+33917,2011 SCC 54,R. v. Sarrazin,2011-11-04,incidental,not,0,,ignored,0
+33657,2012 SCC 5,R. v. D.A.I.,2012-02-10,incidental,not,0,,ignored,0
+33819,2012 SCC 18,Éditions Écosociété Inc. v. Banro Corp.,2012-04-18,incidental,not,0,,ignored,0
+33694,2012 SCC 21,R. v. Jesse,2012-04-27,incidental,not,0,,ignored,0
+33699,2012 SCC 26,R. v. Roy,2012-06-01,incidental,not,0,,ignored,0
+33922,2012 SCC 35,"Rogers Communications Inc. v. Society of Composers, Authors and Music Publishers of Canada",2012-07-12,incidental,not,0,,ignored,0
+34240,2012 SCC 46,A.B. v. Bragg Communications Inc.,2012-09-27,incidental,not,0,,ignored,0
+34231,2012 SCC 68,Reference re Broadcasting Regulatory Policy CRTC 2010-167 and Broadcasting Order CRTC 2010-168,2012-12-13,incidental,not,0,,ignored,0
+33968,2012 SCC 71,Professional Institute of the Public Service of Canada v. Canada (Attorney General),2012-12-19,incidental,not,0,,ignored,0
+34179,2012 SCC 75,R. v. Davey,2012-12-21,incidental,not,0,,ignored,0
+34473,2013 SCC 34,"Communications, Energy and Paperworkers Union of Canada, Local 30 v. Irving Pulp & Paper, Ltd.",2013-06-14,incidental,not,0,,ignored,0
+34258,2013 SCC 36,Agraira v. Canada (Public Safety and Emergency Preparedness),2013-06-20,incidental,not,0,,ignored,0
+34362,2013 SCC 53,Cuthbertson v. Rasouli,2013-10-18,incidental,not,0,,ignored,0
+34848,2013 SCC 55,R. v. Cairney,2013-10-25,incidental,not,0,,ignored,0
+34951,2013 SCC 56,R. v. Pappas,2013-10-25,incidental,not,0,,ignored,0
+35586,2014 SCC 21,"Reference re Supreme Court Act, ss. 5 and 6",2014-03-21,incidental,not,0,,ignored,0
+35052,2014 SCC 25,Martin v. Alberta (Workers’ Compensation Board),2014-03-28,incidental,not,0,,ignored,0
+35339,2014 SCC 26,R. v. Summers,2014-04-11,incidental,not,0,,ignored,0
+34949,2014 SCC 31,Ontario (Community Safety and Correctional Services) v. Ontario (Information and Privacy Commissioner),2014-04-24,incidental,not,0,,ignored,0
+35203,2014 SCC 32,Reference re Senate Reform,2014-04-25,incidental,not,0,,ignored,0
+35390,2014 SCC 46,R. v. Quesnelle,2014-07-09,incidental,not,0,,ignored,0
+35364,2014 SCC 61,R. v. Steele,2014-10-09,incidental,not,0,,ignored,0
+35664,2015 SCC 9,R. v. Grant,2015-03-05,incidental,not,0,,ignored,0
+35448,2015 SCC 14,Quebec (Attorney General) v. Canada (Attorney General),2015-03-27,incidental,not,0,,ignored,0
+35977,2015 SCC 29,R. v. Barabash,2015-05-22,incidental,not,0,,ignored,0
+35548,2015 SCC 31,Canada (Attorney General) v. Barnaby,2015-05-29,incidental,not,0,,ignored,0
+35527,2015 SCC 32,Caplin v. Canada (Justice),2015-05-29,incidental,not,0,,ignored,0
+35808,2015 SCC 37,Strickland v. Canada (Attorney General),2015-07-09,incidental,not,0,,ignored,0
+36674,2015 SCC 66,S.H. v. Quebec (Emploi et Solidarité sociale),2015-10-13,incidental,not,0,,ignored,0
+35990,2015 SCC 61,Kanthasamy v. Canada (Citizenship and Immigration),2015-12-10,incidental,not,0,,ignored,0
+35945,2016 SCC 12,Daniels v. Canada (Indian Affairs and Northern Development),2016-04-14,incidental,not,0,,ignored,0
+36315,2016 SCC 15,World Bank Group v. Wallace,2016-04-29,none,not,0,,ignored,0
+36351,2016 SCC 44,Morasse v. Nadeau‑Dubois,2016-10-27,incidental,not,0,,ignored,0
+36986,2017 SCC 17,R. v. Oland,2017-03-23,incidental,not,0,,ignored,1
+36539,2017 SCC 26,Quebec (Director of Criminal and Penal Prosecutions) v. Jodoin,2017-05-12,incidental,not,0,,ignored,0
+36775,2017 SCC 42,Quebec (Attorney General) v. Guérin,2017-07-27,incidental,not,0,,ignored,0
+37247,2018 SCC 34,R. v. Suter,2018-06-29,incidental,not,0,,ignored,0
+37207,2018 SCC 45,R. v. Awashish,2018-10-26,incidental,not,0,,ignored,1
+37613,2018 SCC 48,Reference re Pan‑Canadian Securities Regulation,2018-11-09,incidental,not,0,,ignored,1
+37790,2019 SCC 31,Bessette v. British Columbia (Attorney General),2019-05-16,incidental,not,0,,ignored,1
+38270,2019 SCC 38,R. v. Goldfinch,2019-06-28,incidental,not,0,,ignored,1
+38004,2019 SCC 39,R. v. Penunsi,2019-07-05,incidental,not,0,,ignored,1
+38059,2019 SCC 63,Canada (Attorney General) v. British Columbia Investment Management Corp.,2019-12-13,incidental,not,0,,ignored,1
+38300,2020 SCC 9,R. v. Friesen,2020-04-02,incidental,not,0,,ignored,1
+38381,2020 SCC 20,British Columbia (Attorney General) v. Provincial Court Judges’ Association of British Columbia,2020-07-31,incidental,not,0,,ignored,1
+38374,2020 SCC 23,Bent v. Platnick,2020-09-10,incidental,not,0,,ignored,1
+38861,2021 SCC 9,R. v. Esseghaier,2021-03-05,incidental,not,0,,ignored,1
+38854,2021 SCC 10,R. v. R.V.,2021-03-12,incidental,not,0,,ignored,1
+38663,2021 SCC 11,References re Greenhouse Gas Pollution Pricing Act,2021-03-25,incidental,not,0,,ignored,1
+39222,2021 SCC 32,York University v. Canadian Copyright Licensing Agency (Access Copyright),2021-07-30,incidental,not,0,,ignored,1
+39112,2021 SCC 37,R. v. Khill,2021-10-14,incidental,not,0,,ignored,1
+39227,2021 SCC 46,R. v. Parranto,2021-11-12,incidental,not,0,,ignored,1
+39113,2021 SCC 49,Canada v. Alta Energy Luxembourg S.A.R.L.,2021-11-26,incidental,not,0,,ignored,1
+39440,2022 SCC 9,R. v. Samaniego,2022-03-25,incidental,not,0,,ignored,1
+39558,2022 SCC 24,B.J.T. v. J.D.,2022-06-03,incidental,not,0,,ignored,1
+39569,2022 SCC 31,R. v. Sundman,2022-07-21,incidental,not,0,,ignored,1
+40044,2023 SCC 20,R. v. Kahsai,2023-07-28,incidental,not,0,,ignored,1
+40061,2024 SCC 5,"Reference re An Act respecting First Nations, Inuit and Métis children, youth and families",2024-02-09,incidental,not,0,,ignored,1
+40153,2024 SCC 12,Shot Both Sides v. Canada,2024-04-12,incidental,not,0,,ignored,1
+40406,2024 SCC 19,R. v. T.W.W.,2024-05-24,incidental,not,0,,ignored,1
+40498,2024 SCC 25,R. v. Hodgson,2024-07-12,incidental,not,0,,ignored,1
+40024,2024 SCC 27,Ontario (Attorney General) v. Restoule,2024-07-26,incidental,not,0,,ignored,1
+40570,2024 SCC 37,TransAlta Generation Partnership v. Alberta,2024-11-08,incidental,not,0,,ignored,1
+40619,2024 SCC 39,Quebec (Attorney General) v. Pekuakamiulnuatsh Takuhikan,2024-11-27,incidental,not,0,,ignored,1
+40782,2025 SCC 13,Piekut v. Canada (National Revenue),2025-04-17,incidental,not,0,,ignored,1
+40964,2025 SCC 19,R. v. Kinamore,2025-06-13,incidental,not,0,,ignored,1
+40873,2025 SCC 24,R. v. S.B.,2025-07-18,incidental,not,0,,ignored,1
+41126,2025 SCC 29,R. v. Sheppard,2025-09-26,incidental,not,0,,ignored,1
+40777,2025 SCC 31,R. v. Di Paola,2025-10-17,incidental,not,0,,ignored,1
+41362,2025 SCC 34,R. v. Rioux,2025-11-07,incidental,not,0,,ignored,1
+41155,2025 SCC 36,R. v. Larocque,2025-11-14,incidental,not,0,,ignored,1
+33579,2011 SCC 1,Celgene Corp. v. Canada (Attorney General),2011-01-20,none,not,0,,ignored,0
+33735,2011 SCC 4,R. v. Bruce,2011-02-02,none,not,0,,ignored,0
+33203,2011 SCC 7,Smith v. Alliance Pipeline Ltd.,2011-02-11,none,not,0,,ignored,0
+33714,2011 SCC 8,R. v. Miljevic,2011-02-16,none,not,0,,ignored,0
+33157,2011 SCC 10,Kerr v. Baranow,2011-02-18,none,not,0,,ignored,0
+33524,2011 SCC 11,Québec (Attorney General) v. Canada,2011-03-03,none,not,0,,ignored,0
+33464,2011 SCC 13,R. v. White,2011-03-11,none,not,0,,ignored,0
+33842,2011 SCC 14,R. v. S.D.,2011-03-17,none,not,0,,ignored,0
+33154,2011 SCC 15,Seidel v. TELUS Communications Inc.,2011-03-18,none,not,0,,ignored,0
+33864,2011 SCC 16,R. v. St-Onge,2011-04-01,none,not,0,,ignored,0
+33782,2011 SCC 17,R. v. J.A.A.,2011-04-08,none,not,0,,ignored,0
+33919,2011 SCC 19,R. v. Reynolds,2011-04-28,none,not,0,,ignored,0
+33841,2011 SCC 22,R. v. V.Y.,2011-05-06,none,not,0,,ignored,0
+33280,2011 SCC 23,Sharbern Holding Inc. v. Vancouver Airport Centre Ltd.,2011-05-11,none,not,0,,ignored,0
+33394,2011 SCC 26,i Trade Finance Inc. v. Bank of Montreal,2011-05-20,none,not,0,,ignored,0
+33459,2011 SCC 27,Masterpiece Inc. v. Alavida Lifestyles Inc.,2011-05-26,none,not,0,,ignored,0
+33684,2011 SCC 28,R. v. J.A.,2011-05-27,none,not,0,,ignored,0
+33520,2011 SCC 30,Canada (Attorney General) v. Mavi,2011-06-10,none,not,0,,ignored,0
+33930,2011 SCC 31,R. v. E.M.W.,2011-06-17,none,not,0,,ignored,0
+34112,2011 SCC 33,Aecon Buildings v. Stephenson Engineering Ltd.,2011-06-23,none,not,0,,ignored,0
+33443,2011 SCC 35,Schreyer v. Schreyer,2011-07-14,none,not,0,,ignored,0
+33422,2011 SCC 36,Canada Trustco Mortgage Co. v. Canada,2011-07-15,none,not,0,,ignored,0
+33196,2011 SCC 38,Bastien Estate v. Canada,2011-07-22,none,not,0,,ignored,0
+33194,2011 SCC 39,Dubé v. Canada,2011-07-22,none,not,0,,ignored,0
+33359,2011 SCC 40,R. v. Sinclair,2011-07-28,none,not,0,,ignored,0
+33145,2011 SCC 41,Kuwait Airways Corp. v. Iraq,2011-07-28,none,not,0,,ignored,0
+33559,2011 SCC 42,R. v. Imperial Tobacco Canada Ltd.,2011-07-29,none,not,0,,ignored,0
+33529,2011 SCC 43,R. v. Topp,2011-09-23,none,not,0,,ignored,0
+33667,2011 SCC 45,R. v. J.M.H.,2011-10-06,none,not,0,,ignored,0
+33952,2011 SCC 50,R. v. Dorfer,2011-10-21,none,not,0,,ignored,0
+33507,2011 SCC 53,Canada (Canadian Human Rights Commission) v. Canada (Attorney General),2011-10-28,none,not,0,,ignored,0
+34044,2011 SCC 55,R. v. Banwait,2011-11-08,none,not,0,,ignored,0
+33581,2011 SCC 56,Lax Kw'alaams Indian Band v. Canada (Attorney General),2011-11-10,none,not,0,,ignored,0
+33668,2011 SCC 57,Public Service Alliance of Canada v. Canada Post Corp.,2011-11-17,none,not,0,,ignored,0
+33795,2011 SCC 59,Nor-Man Regional Health Authority Inc. v. Manitoba Association of Health Care Professionals,2011-12-02,none,not,0,,ignored,0
+33511,2011 SCC 60,Quebec (Attorney General) v. Canada (Human Resources and Social Development),2011-12-08,none,not,0,,ignored,0
+33620,2011 SCC 61,Alberta (Information and Privacy Commissioner) v. Alberta Teachers' Association,2011-12-14,none,not,0,,ignored,0
+33659,2011 SCC 62,Newfoundland and Labrador Nurses' Union v. Newfoundland and Labrador (Treasury Board),2011-12-15,none,not,0,,ignored,0
+33283,2011 SCC 63,Copthorne Holdings Ltd. v. Canada,2011-12-16,none,not,0,,ignored,0
+33749,2011 SCC 64,L.M.P. v. L.S.,2011-12-21,none,not,0,,ignored,0
+33698,2011 SCC 65,R.P. v. R.C.,2011-12-21,none,not,0,,ignored,0
+33718,2011 SCC 66,Reference re Securities Act,2011-12-22,none,not,0,,ignored,0
+33878,2012 SCC 1,Toronto-Dominion Bank v. Canada,2012-01-12,none,not,0,,ignored,0
+33744,2012 SCC 2,Catalyst Paper Corp. v. North Cowichan (District),2012-01-20,none,not,0,,ignored,0
+33290,2012 SCC 3,Merck Frosst Canada Ltd. v. Canada (Health),2012-02-03,none,not,0,,ignored,0
+34288,2012 SCC 6,R v. T.L.M.,2012-02-14,none,not,0,,ignored,0
+33554,2012 SCC 8,Richard v. Time Inc.,2012-02-28,none,not,0,,ignored,0
+33999,2012 SCC 9,Momentous.ca Corp. v. Canadian American Association of Professional Baseball Ltd.,2012-03-15,none,not,0,,ignored,0
+34337,2012 SCC 11,R. v. Eastgaard,2012-03-19,none,not,0,,ignored,0
+34056,2012 SCC 14,Fundy Settlement v. Canada,2012-04-12,none,not,0,,ignored,0
+34517,2012 SCC 15,R. v. Kociuk,2012-04-12,none,not,0,,ignored,0
+33692,2012 SCC 17,Club Resorts Ltd. v. Van Breda,2012-04-18,none,not,0,,ignored,0
+33900,2012 SCC 19,Breeden v. Black,2012-04-18,none,not,0,,ignored,0
+33804,2012 SCC 20,Calgary (City) v. Canada,2012-04-26,none,not,0,,ignored,0
+34038,2012 SCC 22,R. v. R.P.,2012-05-11,none,not,0,,ignored,0
+33935,2012 SCC 23,Tessier Ltée v. Quebec (Commission de la santé et de la sécurité du travail),2012-05-17,none,not,0,,ignored,0
+34011,2012 SCC 24,R. v. Maybin,2012-05-18,none,not,0,,ignored,0
+34189,2012 SCC 27,Annapolis County District School Board v. Marshall,2012-06-07,none,not,0,,ignored,0
+33813,2012 SCC 28,R. v. Gibbons,2012-06-08,none,not,0,,ignored,0
+33876,2012 SCC 29,Halifax (Regional Municipality) v. Canada (Public Works and Government Services),2012-06-15,none,not,0,,ignored,0
+34060,2012 SCC 30,Westmount (City) v. Rossy,2012-06-22,none,not,0,,ignored,0
+34526,2012 SCC 31,R. v. Mayuran,2012-06-28,none,not,0,,ignored,0
+34100,2012 SCC 32,Clements v. Clements,2012-06-29,none,not,0,,ignored,0
+34523,2012 SCC 33,R. v. Venneri,2012-07-06,none,not,0,,ignored,0
+33921,2012 SCC 34,"Entertainment Software Association v. Society of Composers, Authors and Music Publishers of Canada",2012-07-12,none,not,0,,ignored,0
+33800,2012 SCC 36,"Society of Composers, Authors and Music Publishers of Canada v. Bell Canada",2012-07-12,none,not,0,,ignored,0
+33888,2012 SCC 37,Alberta (Education) v. Canadian Copyright Licensing Agency (Access Copyright),2012-07-12,none,not,0,,ignored,0
+34210,2012 SCC 38,Re:Sound v. Motion Picture Theatre Associations of Canada,2012-07-12,none,not,0,,ignored,0
+34135,2012 SCC 39,R. v. Punko,2012-07-20,none,not,1,summary,FALSE ALARM,0
+34286,2012 SCC 40,R. v. Vu,2012-07-26,none,not,0,,ignored,0
+34080,2012 SCC 41,R. v. Walle,2012-07-27,none,not,0,,ignored,0
+33911,2012 SCC 42,R. v. Knott,2012-07-31,none,not,0,,ignored,0
+34144,2012 SCC 43,Canada v. Craig,2012-08-01,none,not,0,,ignored,0
+34094,2012 SCC 48,R. v. D.C.,2012-10-05,none,not,0,,ignored,0
+34557,2012 SCC 50,R. v. Rochon,2012-10-16,none,not,0,,ignored,0
+33778,2012 SCC 51,Southcott Estates Inc. v. Toronto Catholic District School Board,2012-10-17,none,not,0,,ignored,0
+33874,2012 SCC 52,Canada v. GlaxoSmithKline Inc.,2012-10-18,none,not,0,,ignored,0
+34499,2012 SCC 54,R. v. Picot,2012-10-19,none,not,0,,ignored,0
+33951,2012 SCC 60,Teva Canada Ltd. v. Pfizer Canada Inc.,2012-11-08,none,not,0,,ignored,0
+34040,2012 SCC 61,Moore v. British Columbia (Education),2012-11-09,none,not,0,,ignored,0
+34780,2012 SCC 62,R. v. P.D.T.,2012-11-09,none,not,0,,ignored,0
+34623,2012 SCC 63,R. v. D.J.W.,2012-11-16,none,not,0,,ignored,0
+34147,2012 SCC 64,Canada (Attorney General) v. Kane,2012-11-23,none,not,0,,ignored,0
+34205,2012 SCC 65,Construction Labour Relations v. Driver Iron Inc.,2012-11-29,none,not,0,,ignored,0
+33797,2012 SCC 67,Newfoundland and Labrador v. AbitibiBowater Inc.,2012-12-07,none,not,0,,ignored,0
+34087,2012 SCC 74,R. v. Emms,2012-12-21,none,not,0,,ignored,0
+34358,2013 SCC 1,R. v. Manning,2013-01-17,none,not,0,,ignored,0
+34694,2013 SCC 2,R. v. O’Brien,2013-01-17,none,not,0,,ignored,0
+34720,2013 SCC 4,R. v. Sanichar,2013-01-24,none,not,0,,ignored,0
+34308,2013 SCC 6,"Sun Indalex Finance, LLC v. United Steelworkers",2013-02-01,none,not,0,,ignored,0
+34512,2013 SCC 7,R. v. Bélanger,2013-02-12,none,not,0,,ignored,0
+34889,2013 SCC 8,R. v. Blacklaws,2013-02-15,none,not,0,,ignored,0
+34934,2013 SCC 10,R. v. Taylor,2013-02-22,none,not,0,,ignored,0
+34284,2013 SCC 12,R. v. J.F.,2013-03-01,none,not,0,,ignored,0
+34413,2013 SCC 13,Antrim Truck Centre Ltd. v. Ontario (Transportation),2013-03-07,none,not,0,,ignored,0
+33880,2013 SCC 14,Manitoba Metis Federation Inc. v. Canada (Attorney General),2013-03-08,none,not,0,,ignored,0
+34897,2013 SCC 15,R. v. Pham,2013-03-14,none,not,0,,ignored,0
+34881,2013 SCC 17,R. v. Mailhot,2013-03-28,none,not,0,,ignored,0
+34408,2013 SCC 18,Ediger v. Johnston,2013-04-04,none,not,0,,ignored,0
+33959,2013 SCC 19,Penner v. Niagara (Regional Police Services Board),2013-04-05,none,not,0,,ignored,0
+34980,2013 SCC 21,R. v. Murphy,2013-04-16,none,not,0,,ignored,0
+34417,2013 SCC 20,R. v. Lévesque,2013-04-16,none,not,0,,ignored,0
+34522,2013 SCC 22,R. v. W.H.,2013-04-19,none,not,0,,ignored,0
+34952,2013 SCC 24,R. v. G.M.,2013-04-25,none,not,0,,ignored,0
+34404,2013 SCC 26,Behn v. Moulton Contracting Ltd.,2013-05-09,none,not,0,,ignored,0
+34899,2013 SCC 27,R. v. Buzizi,2013-05-10,none,not,0,,ignored,0
+34132,2013 SCC 28,R. v. A.D.H.,2013-05-17,none,not,0,,ignored,0
+34534,2013 SCC 29,Daishowa‑Marubeni International Ltd. v. Canada,2013-05-23,none,not,0,,ignored,0
+34304,2013 SCC 30,Cojocaru v. British Columbia Women’s Hospital and Health Centre,2013-05-24,none,not,0,,ignored,0
+34653,2013 SCC 31,R. v. Ibanescu,2013-05-30,none,not,0,,ignored,0
+34444,2013 SCC 32,R. v. Gauthier,2013-06-07,none,not,0,,ignored,0
+34510,2013 SCC 33,Nishi v. Rascal Trucking Ltd.,2013-06-13,none,not,0,,ignored,0
+34754,2013 SCC 35,R. v. Baldree,2013-06-19,none,not,0,,ignored,0
+34678,2013 SCC 37,Sable Offshore Energy Inc. v. Ameron International Corp.,2013-06-21,none,not,0,,ignored,0
+35143,2013 SCC 38,R. v. Vuradin,2013-06-27,none,not,0,,ignored,0
+34545,2013 SCC 39,Canadian National Railway Co. v. McKercher LLP,2013-07-05,none,not,0,,ignored,0
+34470,2013 SCC 40,Ezokola v. Canada (Citizenship and Immigration),2013-07-19,none,not,0,,ignored,0
+34732,2013 SCC 41,R. v. Youvarajah,2013-07-25,none,not,0,,ignored,0
+34429,2013 SCC 44,Marine Services International Ltd. v. Ryan Estate,2013-08-02,none,not,0,,ignored,0
+34662,2013 SCC 45,Payette v. Guay inc.,2013-09-12,none,not,0,,ignored,0
+34505,2013 SCC 46,Régie des rentes du Québec v. Canada Bread Company Ltd.,2013-09-13,none,not,0,,ignored,0
+34619,2013 SCC 48,Envision Credit Union v. Canada,2013-09-26,none,not,0,,ignored,0
+34769,2013 SCC 51,British Columbia (Forests) v. Teal Cedar Products Ltd.,2013-10-04,none,not,0,,ignored,0
+34816,2013 SCC 52,Castonguay Blasting Ltd. v. Ontario (Environment),2013-10-17,none,not,0,,ignored,0
+34617,2013 SCC 59,Infineon Technologies AG v. Option consommateurs,2013-10-31,none,not,0,,ignored,0
+34283,2013 SCC 58,Sun‑Rype Products Ltd. v. Archer Daniels Midland Company,2013-10-31,none,not,0,,ignored,0
+34282,2013 SCC 57,Pro‑Sys Consultants Ltd. v. Microsoft Corporation,2013-10-31,none,not,0,,ignored,0
+33536,2013 SCC 61,R. v. Hay,2013-11-08,none,not,0,,ignored,0
+34699,2013 SCC 63,"La Souveraine, Compagnie d’assurance générale v. Autorité des marchés financiers",2013-11-21,none,not,0,,ignored,0
+34647,2013 SCC 64,Katz Group Canada Inc. v. Ontario (Health and Long‑Term Care),2013-11-22,none,not,0,,ignored,0
+34235,2013 SCC 65,Quebec (Agence du revenu) v. Services Environnementaux AES inc.,2013-11-28,none,not,0,,ignored,0
+34501,2013 SCC 66,Amaratunga v. Northwest Atlantic Fisheries Organization,2013-11-29,none,not,0,,ignored,0
+34593,2013 SCC 67,McLean v. British Columbia (Securities Commission),2013-12-05,none,not,0,,ignored,0
+34743,2013 SCC 68,R. v. McRae,2013-12-06,none,not,0,,ignored,0
+34738,2013 SCC 69,AIC Limited v. Fischer,2013-12-12,none,not,0,,ignored,0
+34472,2013 SCC 70,IBM Canada Limited v. Waterman,2013-12-13,none,not,0,,ignored,0
+34800,2014 SCC 1,Vivendi Canada Inc. v. Dell’Aniello,2014-01-16,none,not,0,,ignored,0
+35089,2014 SCC 2,R. v. W.E.B.,2014-01-16,none,not,0,,ignored,0
+35373,2014 SCC 5,R. v. James,2014-01-17,none,not,0,,ignored,0
+35361,2014 SCC 10,R. v. Yelle,2014-01-22,none,not,0,,ignored,0
+34641,2014 SCC 7,Hryniak v. Mauldin,2014-01-23,none,not,0,,ignored,0
+34645,2014 SCC 8,"Bruno Appliance and Furniture, Inc. v. Hryniak",2014-01-23,none,not,0,,ignored,0
+34763,2014 SCC 11,Telecommunications Employees Association of Manitoba Inc. v. Manitoba Telecom Services Inc.,2014-01-30,none,not,0,,ignored,0
+34863,2014 SCC 12,A.I. Enterprises Ltd. v. Bram Enterprises Ltd.,2014-01-31,none,not,0,,ignored,0
+35488,2014 SCC 14,R. v. Flaviano,2014-02-17,none,not,0,,ignored,0
+35180,2014 SCC 15,R. v. Sekhon,2014-02-20,none,not,0,,ignored,0
+35504,2014 SCC 18,R. v. Hogg,2014-02-21,none,not,0,,ignored,0
+35499,2014 SCC 17,R. v. Waite,2014-02-21,none,not,0,,ignored,0
+35531,2014 SCC 23,R. v. Leinen,2014-03-21,none,not,0,,ignored,0
+35510,2014 SCC 22,R. v. Vokurka,2014-03-21,none,not,0,,ignored,0
+35115,2014 SCC 27,R. v. Carvery,2014-04-11,none,not,0,,ignored,0
+34991,2014 SCC 29,Peracomo Inc. v. TELUS Communications Co.,2014-04-23,none,not,0,,ignored,0
+35622,2014 SCC 30,R. v. Jackson,2014-04-23,none,not,0,,ignored,0
+34854,2014 SCC 33,Dionne v. Commission scolaire des Patriotes,2014-05-01,none,not,1,summary,FALSE ALARM,0
+35295,2014 SCC 34,Immeubles Jacques Robitaille inc. v. Québec (City),2014-05-02,none,not,0,,ignored,0
+35008,2014 SCC 35,Union Carbide Canada Inc. v. Bombardier Inc.,2014-05-08,none,not,0,,ignored,0
+34828,2014 SCC 36,John Doe v. Ontario (Finance),2014-05-09,none,not,0,,ignored,0
+35368,2014 SCC 38,Stubicar v. Canada,2014-05-15,none,not,0,,ignored,0
+34997,2014 SCC 39,McCormick v. Fasken Martineau DuMoulin LLP,2014-05-22,none,not,0,,ignored,0
+35145,2014 SCC 40,Canadian National Railway Co. v. Canada (Attorney General),2014-05-23,none,not,0,,ignored,0
+35353,2014 SCC 42,Canadian Artists’ Representation v. National Gallery of Canada,2014-06-12,none,not,0,,ignored,0
+34920,2014 SCC 45,"United Food and Commercial Workers, Local 503 v. Wal‑Mart Canada Corp.",2014-06-27,none,not,0,,ignored,0
+35310,2014 SCC 47,R. v. Sipos,2014-07-10,none,not,0,,ignored,0
+35379,2014 SCC 48,Grassy Narrows First Nation v. Ontario (Natural Resources),2014-07-11,none,not,0,,ignored,0
+35124,2014 SCC 49,Canada (Attorney General) v. Confédération des syndicats nationaux,2014-07-17,none,not,0,,ignored,0
+35375,2014 SCC 51,Quebec (Commission des normes du travail) v. Asphalte Desjardins inc.,2014-07-25,none,not,0,,ignored,0
+35026,2014 SCC 53,Sattva Capital Corp. v. Creston Moly Corp.,2014-08-01,none,not,0,,ignored,0
+35009,2014 SCC 55,Bank of Montreal v. Marcotte,2014-09-19,none,not,0,,ignored,0
+35018,2014 SCC 57,Marcotte v. Fédération des caisses Desjardins du Québec,2014-09-19,none,not,0,,ignored,0
+35033,2014 SCC 56,Amex Bank of Canada v. Adams,2014-09-19,none,not,0,,ignored,0
+35665,2014 SCC 65,R. v. Lepine,2014-10-16,none,not,0,,ignored,0
+35690,2014 SCC 64,R. v. Bouchard,2014-10-16,none,not,0,,ignored,0
+35599,2014 SCC 69,R. v. Dunn,2014-11-06,none,not,0,,ignored,0
+35623,2014 SCC 70,British Columbia Teachers' Federation v. British Columbia Public School Employers' Association,2014-11-12,none,not,0,,ignored,0
+35380,2014 SCC 71,Bhasin v. Hrynew,2014-11-13,none,not,0,,ignored,0
+35804,2014 SCC 73,R. v. Wills,2014-11-20,none,not,0,,ignored,0
+35758,2014 SCC 75,R. v. Wilcox,2014-12-10,none,not,0,,ignored,0
+35957,2014 SCC 76,R. v. MacLeod,2014-12-12,none,not,0,,ignored,0
+35314,2015 SCC 3,Tervita Corp. v. Canada (Commissioner of Competition),2015-01-22,none,not,0,,ignored,0
+35862,2015 SCC 6,R. v. Goleski,2015-02-12,none,not,0,,ignored,0
+36021,2015 SCC 8,R. v. Perrone,2015-02-20,none,not,0,,ignored,0
+35422,2015 SCC 10,Potter v. New Brunswick Legal Aid Services Commission,2015-03-06,none,not,0,,ignored,0
+35669,2015 SCC 11,R. v. Araya,2015-03-13,none,not,0,,ignored,0
+35597,2015 SCC 17,Carey v. Laiken,2015-04-16,none,not,0,,ignored,0
+35550,2015 SCC 18,Theratechnologies Inc. v. 121851 Canada Inc.,2015-04-17,none,not,0,,ignored,0
+36002,2015 SCC 19,Zurich Insurance Co. v. Chubb Insurance Co. of Canada,2015-04-21,none,not,0,,ignored,0
+35886,2015 SCC 20,Sanofi-Aventis v. Apotex Inc.,2015-04-21,none,not,0,,ignored,0
+36231,2015 SCC 22,Quebec (Attorney General) v. Canada (Attorney General),2015-04-24,none,not,0,,ignored,0
+35492,2015 SCC 23,White Burgess Langille Inman v. Abbott and Haliburton Co.,2015-04-30,none,not,0,,ignored,0
+36081,2015 SCC 26,Bowden Institution v. Khadr,2015-05-14,none,not,0,,ignored,0
+35866,2015 SCC 33,R. v. Tatton,2015-06-04,none,not,0,,ignored,0
+35461,2015 SCC 36,Société en commandite Place Mullins v. Services immobiliers Diane Bisson inc.,2015-06-25,none,not,0,,ignored,0
+35947,2015 SCC 38,R. v. Rodgerson,2015-07-17,none,not,0,,ignored,0
+35682,2015 SCC 42,Chevron Corp. v. Yaiguaje,2015-09-04,none,not,0,,ignored,0
+35777,2015 SCC 43,Stuart Olson Dominion Construction Ltd. v. Structal Heavy Steel,2015-09-18,none,not,0,,ignored,0
+35624,2015 SCC 45,ATCO Gas and Pipelines Ltd. v. Alberta (Utilities Commission),2015-09-25,none,not,0,,ignored,0
+35506,2015 SCC 44,Ontario (Energy Board) v. Ontario Power Generation Inc.,2015-09-25,none,not,0,,ignored,0
+36421,2015 SCC 48,R. v. M.J.B.,2015-10-20,none,not,0,,ignored,0
+36412,2015 SCC 49,R. v. Neville,2015-11-09,none,not,0,,ignored,0
+36449,2015 SCC 50,R. v. Singh Riar,2015-11-12,none,not,0,,ignored,0
+35923,2015 SCC 53,Saskatchewan (Attorney General) v. Lemare Lake Logging Ltd.,2015-11-13,none,not,0,,ignored,0
+35696,2015 SCC 52,407 ETR Concession Co. v. Canada (Superintendent of Bankruptcy),2015-11-13,none,not,0,,ignored,0
+35820,2015 SCC 51,Alberta (Attorney General) v. Moloney,2015-11-13,none,not,0,,ignored,0
+36260,2015 SCC 54,R. v. Hecimovic,2015-11-16,none,not,0,,ignored,0
+35842,2015 SCC 56,Caron v. Alberta,2015-11-20,none,not,0,,ignored,0
+35918,2015 SCC 57,Canadian Broadcasting Corp. v. SODRAC 2003 Inc.,2015-11-26,none,not,0,,ignored,0
+35807,2015 SCC 60,Canadian Imperial Bank of Commerce v. Green,2015-12-04,none,not,0,,ignored,0
+36506,2015 SCC 63,R. v. McKenna,2015-12-14,none,not,0,,ignored,0
+36001,2015 SCC 64,R. v. Lacasse,2015-12-17,none,not,0,,ignored,0
+36179,2015 SCC 65,R. v. Riesberry,2015-12-18,none,not,0,,ignored,0
+36223,2016 SCC 1,Canadian Pacific Railway Co. v. Canada (Attorney General),2016-01-15,none,not,0,,ignored,0
+36523,2016 SCC 2,R. v. Seruhungo,2016-01-18,none,not,0,,ignored,0
+36532,2016 SCC 3,R. v. Spicer,2016-01-18,none,not,0,,ignored,0
+36448,2016 SCC 5,R. v. Meer,2016-01-22,none,not,0,,ignored,0
+36809,2016 SCC 9,Brine v. Industrial Alliance Insurance and Financial Services Inc.,2016-02-25,none,not,0,,ignored,0
+36524,2016 SCC 7,R. v. Newman,2016-02-26,none,not,0,,ignored,0
+35898,2016 SCC 8,Commission scolaire de Laval v. Syndicat de l’enseignement de la région de Laval,2016-03-18,none,not,0,,ignored,0
+36612,2016 SCC 10,R. v. Knapczyk,2016-03-23,none,not,0,,ignored,0
+36585,2016 SCC 11,R. v. Borowiec,2016-03-24,none,not,0,,ignored,0
+36704,2016 SCC 16,R. v. Shaoulle,2016-05-02,none,not,0,,ignored,0
+36712,2016 SCC 17,R. v. Laliberté,2016-05-03,none,not,0,,ignored,0
+36123,2016 SCC 18,Krayzel Corp. v. Equitable Trust Co.,2016-05-06,none,not,0,,ignored,0
+36301,2016 SCC 19,Heritage Capital Corp. v. Equitable Trust Co.,2016-05-06,none,not,0,,ignored,0
+36450,2016 SCC 22,R. v. D.L.W.,2016-06-09,none,not,0,,ignored,0
+36027,2016 SCC 23,Rogers Communications Inc. v. Châteauguay (City),2016-06-16,none,not,0,,ignored,0
+36300,2016 SCC 25,British Columbia (Workers’ Compensation Appeal Tribunal) v. Fraser Health Authority,2016-06-24,none,not,0,,ignored,0
+36354,2016 SCC 29,Wilson v. Atomic Energy of Canada Ltd.,2016-07-14,none,not,0,,ignored,0
+36087,2016 SCC 30,Lapointe Rosenstein Marchand Melançon LLP v. Cassels Brock & Blackwell LLP,2016-07-15,none,not,0,,ignored,0
+36205,2016 SCC 34,Ferme Vi‑Ber inc. v. Financière agricole du Québec,2016-07-29,none,not,0,,ignored,0
+36210,2016 SCC 35,Lafortune v. Financière agricole du Québec,2016-07-29,none,not,0,,ignored,0
+36478,2016 SCC 36,Musqueam Indian Band v. Musqueam Indian Band (Board of Review),2016-09-09,none,not,0,,ignored,0
+36452,2016 SCC 37,Ledcor Construction Ltd. v. Northbridge Indemnity Insurance Co.,2016-09-15,none,not,0,,ignored,0
+36258,2016 SCC 38,Canada (Attorney General) v. Igloo Vikski Inc.,2016-09-29,none,not,0,,ignored,0
+36877,2016 SCC 41,R. v. C.K-D.,2016-10-18,none,not,0,,ignored,0
+35843,2016 SCC 42,Endean v. British Columbia,2016-10-20,none,not,0,,ignored,0
+36410,2016 SCC 43,R. v. Anthony‑Cook,2016-10-21,none,not,0,,ignored,0
+36639,2016 SCC 45,Urban Communications Inc. v. BCNET Networking Society,2016-11-03,none,not,0,,ignored,0
+36403,2016 SCC 47,Edmonton (City) v. Edmonton East (Capilano) Shopping Centres Ltd.,2016-11-04,none,not,0,,ignored,0
+36291,2016 SCC 48,Benhaim v. St‑Germain,2016-11-10,none,not,0,,ignored,0
+36296,2016 SCC 50,Royal Bank of Canada v. Trang,2016-11-17,none,not,0,,ignored,0
+36124,2016 SCC 51,Mennillo v. Intramodal inc.,2016-11-18,none,not,0,,ignored,0
+36373,2016 SCC 52,Lizotte v. Aviva Insurance Company of Canada,2016-11-25,none,not,0,,ignored,0
+36460,2016 SCC 53,Alberta (Information and Privacy Commissioner) v. University of Calgary,2016-11-25,none,not,0,,ignored,0
+36465,2016 SCC 54,Windsor (City) v. Canadian Transit Co.,2016-12-08,none,not,0,,ignored,0
+36505,2016 SCC 55,Jean Coutu Group (PJC) Inc. v. Canada (Attorney General),2016-12-09,none,not,0,,ignored,0
+36606,2016 SCC 56,Canada (Attorney General) v. Fairmont Hotels Inc.,2016-12-09,none,not,0,,ignored,0
+37021,2017 SCC 2,R. v. Awer,2017-01-19,none,not,0,,ignored,0
+37071,2017 SCC 4,R. v. Bédard,2017-01-23,none,not,0,,ignored,0
+36793,2017 SCC 5,R. v. Natewayes,2017-01-23,none,not,0,,ignored,0
+36575,2017 SCC 7,Sabean v. Portage La Prairie Mutual Insurance Co.,2017-01-27,none,not,0,,ignored,0
+36999,2017 SCC 8,Nelson (City) v. Mowatt,2017-02-17,none,not,0,,ignored,0
+37140,2017 SCC 9,R. v. Clifford,2017-02-20,none,not,0,,ignored,0
+37153,2017 SCC 10,R. v. Brown,2017-02-21,none,not,0,,ignored,0
+36610,2017 SCC 12,R. v. Bingley,2017-02-23,none,not,0,,ignored,0
+37167,2017 SCC 11,R. v. Olotu,2017-02-23,none,not,0,,ignored,0
+37042,2017 SCC 16,R. v. S.B.,2017-03-22,none,not,0,,ignored,0
+36385,2017 SCC 18,Godbout v. Pagé,2017-03-24,none,not,0,,ignored,0
+36583,2017 SCC 20,Green v. Law Society of Manitoba,2017-03-30,none,not,0,,ignored,0
+36919,2017 SCC 19,Desjardins Financial Security Life Assurance Company v. Émond,2017-03-31,none,not,0,,ignored,0
+36908,2017 SCC 21,R. v. Savard,2017-04-03,none,not,0,,ignored,0
+36694,2017 SCC 22,Ostiguy v. Allie,2017-04-06,none,not,0,,ignored,0
+37109,2017 SCC 23,Pintea v. Johns,2017-04-18,none,not,0,,ignored,0
+36703,2017 SCC 28,Saadati v. Moorhead,2017-06-02,none,not,0,,ignored,0
+36915,2017 SCC 29,Pellerin Savitz LLP v. Guindon,2017-06-09,none,not,0,,ignored,0
+36595,2017 SCC 32,Teal Cedar Products Ltd. v. British Columbia,2017-06-22,none,not,0,,ignored,0
+36616,2017 SCC 33,"Douez v. Facebook, Inc.",2017-06-23,none,not,0,,ignored,0
+36602,2017 SCC 34,Google Inc. v. Equustek Solutions Inc.,2017-06-28,none,not,0,,ignored,0
+36537,2017 SCC 35,R. v. Bradshaw,2017-06-29,none,not,0,,ignored,0
+36654,2017 SCC 36,AstraZeneca Canada Inc. v. Apotex Inc.,2017-06-30,none,not,0,,ignored,0
+37372,2017 SCC 38,R. v. George,2017-07-07,none,not,0,,ignored,0
+36689,2017 SCC 39,Wilson v. Alharayeri,2017-07-13,none,not,0,,ignored,0
+36692,2017 SCC 40,Clyde River (Hamlet) v. Petroleum Geo‑Services Inc.,2017-07-26,none,not,0,,ignored,0
+36776,2017 SCC 41,Chippewas of the Thames First Nation v. Enbridge Pipelines Inc.,2017-07-26,none,not,0,,ignored,0
+36718,2017 SCC 43,Uniprix inc. v. Gestion Gosselin et Bérubé inc.,2017-07-28,none,not,0,,ignored,0
+37052,2017 SCC 45,R. v. Durham Regional Crime Stoppers Inc.,2017-09-22,none,not,0,,ignored,0
+36869,2017 SCC 46,Canada (Attorney General) v. Thouin,2017-09-28,none,not,0,,ignored,0
+37037,2017 SCC 47,Canada (Attorney General) v. Fontaine,2017-10-06,none,not,0,,ignored,0
+36752,2017 SCC 48,Montréal (City) v. Dorval,2017-10-13,none,not,0,,ignored,0
+37461,2017 SCC 49,R. v. Bourgeois,2017-10-16,none,not,0,,ignored,0
+36918,2017 SCC 51,Teva Canada Ltd. v. TD Canada Trust,2017-10-27,none,not,0,,ignored,0
+37411,2017 SCC 52,R. v. Robinson,2017-11-01,none,not,0,,ignored,0
+37235,2017 SCC 53,R. v. Millington,2017-11-01,none,not,0,,ignored,0
+37034,2017 SCC 56,Barreau du Québec v. Quebec (Attorney General),2017-11-10,none,not,0,,ignored,0
+37155,2017 SCC 57,R. v. Sciascia,2017-11-23,none,not,0,,ignored,0
+36779,2017 SCC 58,First Nation of Nacho Nyak Dun v. Yukon,2017-12-01,none,not,0,,ignored,0
+37120,2017 SCC 61,Cowper‑Smith v. Morgan,2017-12-14,none,not,0,,ignored,0
+37041,2017 SCC 62,British Columbia Human Rights Tribunal v. Schrenk,2017-12-15,none,not,0,,ignored,0
+36875,2017 SCC 63,Deloitte & Touche v. Livent Inc. (Receiver of),2017-12-20,none,not,0,,ignored,0
+37513,2018 SCC 1,R. v. Seipp,2018-01-16,none,not,0,,ignored,1
+37276,2018 SCC 2,Delta Air Lines Inc. v. Lukács,2018-01-19,none,not,0,,ignored,0
+36983,2018 SCC 4,Williams Lake Indian Band v. Canada (Aboriginal Affairs and Northern Development),2018-02-02,none,not,0,,ignored,0
+37715,2018 SCC 6,R. v. A.R.J.D.,2018-02-09,none,not,0,,ignored,1
+37272,2018 SCC 8,Valard Construction Ltd. v. Bird Construction Co.,2018-02-15,none,not,0,,ignored,0
+37795,2018 SCC 9,R. v. A.G.W.,2018-02-16,none,not,0,,ignored,1
+37665,2018 SCC 10,R. v. Black,2018-03-13,none,not,0,,ignored,1
+37617,2018 SCC 11,International Brotherhood of Electrical Workers (IBEW) Local 773 v. Lawrence,2018-03-20,none,not,0,,ignored,1
+37506,2018 SCC 12,R. v. Carson,2018-03-23,none,not,0,,ignored,1
+37757,2018 SCC 13,R.A. v. Her Majesty The Queen,2018-03-23,none,not,0,,ignored,1
+37416,2018 SCC 14,R. v. Magoon,2018-04-13,none,not,0,,ignored,1
+37398,2018 SCC 15,R. v. Comeau,2018-04-19,none,not,0,,ignored,1
+37323,2018 SCC 19,Rankin (Rankin’s Garage & Sales) v. J.J.,2018-05-11,none,not,0,,ignored,0
+37926,2018 SCC 20,R. v. Cain,2018-05-14,none,not,0,,ignored,1
+37845,2018 SCC 21,R. v. Stephan,2018-05-15,none,not,0,,ignored,1
+37423,2018 SCC 22,West Fraser Mills Ltd. v. British Columbia (Workers’ Compensation Appeal Tribunal),2018-05-18,none,not,0,,ignored,1
+37917,2018 SCC 24,R. v. Gulliver,2018-05-18,none,not,0,,ignored,1
+37905,2018 SCC 23,R. v. Colling,2018-05-18,none,not,0,,ignored,1
+37367,2018 SCC 25,R. v. Wong,2018-05-25,none,not,0,,ignored,0
+37202,2018 SCC 28,Haaretz.com v. Goldhar,2018-06-06,none,not,0,,ignored,1
+37184,2018 SCC 29,Montréal (Ville) v. Lonardi,2018-06-08,none,not,0,,ignored,0
+37381,2018 SCC 35,Lorraine (Ville) v. 2646‑8926 Québec inc.,2018-07-06,none,not,0,,ignored,1
+37524,2018 SCC 36,"British Columbia v. Philip Morris International, Inc.",2018-07-13,none,not,0,,ignored,1
+37476,2018 SCC 37,R. v. Brassington,2018-07-20,none,not,0,,ignored,1
+37679,2018 SCC 38,"Rogers Communications Inc. v. Voltage Pictures, LLC",2018-09-14,none,not,0,,ignored,1
+37972,2018 SCC 41,R. v. Gagnon,2018-10-16,none,not,0,,ignored,1
+37993,2018 SCC 42,R. v. Normore,2018-10-17,none,not,0,,ignored,1
+37421,2018 SCC 43,3091‑5177 Québec inc. (Éconolodge Aéroport) v. Lombard General Insurance Co. of Canada,2018-10-19,none,not,0,,ignored,1
+37238,2018 SCC 46,Churchill Falls (Labrador) Corp. v. Hydro‑Québec,2018-11-02,none,not,0,,ignored,1
+37768,2018 SCC 47,Callidus Capital Corp. v. Canada,2018-11-08,none,not,0,,ignored,1
+38036,2018 SCC 49,R. v. Youssef,2018-11-09,none,not,0,,ignored,1
+38149,2018 SCC 51,R. v. Ajise,2018-11-16,none,not,0,,ignored,1
+37546,2018 SCC 52,Moore v. Sweet,2018-11-23,none,not,0,,ignored,1
+37566,2018 SCC 55,"Brunette v. Legault Joly Thiffault, s.e.n.c.r.l.",2018-12-07,none,not,0,,ignored,1
+38026,2018 SCC 59,R. v. Quartey,2018-12-14,none,not,0,,ignored,1
+38214,2019 SCC 3,R. v. Fedyck,2019-01-16,none,not,0,,ignored,1
+37551,2019 SCC 4,S.A. v. Metro Vancouver Housing Corp.,2019-01-25,none,not,0,,ignored,1
+37627,2019 SCC 5,Orphan Well Association v. Grant Thornton Ltd.,2019-01-31,none,not,0,,ignored,1
+38220,2019 SCC 8,R. v. C.J.,2019-02-12,none,not,0,,ignored,1
+38258,2019 SCC 9,R. v. Blanchard,2019-02-13,none,not,0,,ignored,1
+38269,2019 SCC 11,R. v. Demedeiros,2019-02-14,none,not,0,,ignored,1
+38217,2019 SCC 12,R. v. George-Nurse,2019-02-15,none,not,0,,ignored,1
+37594,2019 SCC 13,Barer v. Knight Brothers LLC,2019-02-22,none,not,0,,ignored,1
+37537,2019 SCC 14,Salomon v. Matte‑Thompson,2019-02-28,none,not,0,,ignored,1
+38372,2019 SCC 16,R. v. Snelgrove,2019-03-22,none,not,0,,ignored,1
+38129,2019 SCC 17,R. v. Kelsie,2019-03-27,none,not,0,,ignored,1
+37722,2019 SCC 19,TELUS Communications Inc. v. Wellman,2019-04-04,none,not,0,,ignored,1
+37725,2019 SCC 20,J.W. v. Canada (Attorney General),2019-04-12,none,not,0,,ignored,1
+38483,2019 SCC 24,R. v. J.M.,2019-04-18,none,not,0,,ignored,1
+38224,2019 SCC 25,R. v. Larue,2019-04-23,none,not,0,,ignored,1
+38425,2019 SCC 26,R. v. Wakefield,2019-04-25,none,not,0,,ignored,1
+37813,2019 SCC 28,Modern Cleaning Concept Inc. v. Comité paritaire de l’entretien d’édifices publics de la région de Québec,2019-05-03,none,not,0,,ignored,1
+38427,2019 SCC 27,R. v. W.L.S.,2019-05-07,none,not,0,,ignored,1
+38051,2019 SCC 30,Christine DeJong Medicine Professional Corp. v. DBDC Spadina Ltd.,2019-05-14,none,not,0,,ignored,1
+37855,2019 SCC 35,L’Oratoire Saint‑Joseph du Mont‑Royal v. J.J.,2019-06-07,none,not,0,,ignored,1
+37999,2019 SCC 37,1068754 Alberta Ltd. v. Québec (Agence du revenu),2019-06-27,none,not,0,,ignored,1
+37809,2019 SCC 42,Pioneer Corp. v. Godfrey,2019-09-20,none,not,0,,ignored,1
+37863,2019 SCC 43,Keatley Surveying Ltd. v. Teranet Inc.,2019-09-26,none,not,0,,ignored,1
+38547,2019 SCC 46,R. v. M.R.H.,2019-10-09,none,not,0,,ignored,1
+38642,2019 SCC 48,R. v. Kernaz,2019-10-18,none,not,0,,ignored,1
+37893,2019 SCC 50,Threlfall v. Carleton University,2019-10-31,none,not,0,,ignored,1
+38297,2019 SCC 53,Volkswagen Group Canada Inc. v. Association québécoise de lutte contre la pollution atmosphérique,2019-11-13,none,not,0,,ignored,1
+38661,2019 SCC 56,R. v. Shlah,2019-11-15,none,not,0,,ignored,1
+37873,2019 SCC 58,Desgagnés Transport Inc. v. Wärtsilä Canada Inc.,2019-11-28,none,not,0,,ignored,1
+37985,2019 SCC 60,Resolute FP Canada Inc. v. Ontario (Attorney General),2019-12-06,none,not,0,,ignored,1
+38562,2019 SCC 61,"International Air Transport Association v. Instrubel, N.V.",2019-12-11,none,not,0,,ignored,1
+38089,2019 SCC 62,Yared v. Karam,2019-12-12,none,not,0,,ignored,1
+38681,2019 SCC 64,R. v. Collin,2019-12-13,none,not,0,,ignored,1
+37896,2019 SCC 66,Bell Canada v. Canada (Attorney General),2019-12-19,none,not,0,,ignored,1
+37787,2019 SCC 67,Canada Post Corp. v. Canadian Union of Postal Workers,2019-12-20,none,not,0,,ignored,1
+38682,2020 SCC 1,Reference re Environmental Management Act,2020-01-16,none,not,0,,ignored,1
+38827,2020 SCC 3,R. v. S.H.,2020-02-19,none,not,0,,ignored,1
+38320,2020 SCC 6,MacDonald v. Canada,2020-03-13,none,not,0,,ignored,1
+38739,2020 SCC 8,R. v. Chung,2020-03-27,none,not,0,,ignored,1
+38594,2020 SCC 10,9354-9186 Québec inc. v. Callidus Capital Corp.,2020-05-08,none,not,0,,ignored,1
+38903,2020 SCC 12,R. v. Li,2020-06-11,none,not,0,,ignored,1
+38242,2020 SCC 15,Toronto‑Dominion Bank v. Young,2020-06-19,none,not,0,,ignored,1
+38534,2020 SCC 16,Uber Technologies Inc. v. Heller,2020-06-26,none,not,0,,ignored,1
+38521,2020 SCC 19,Atlantic Lottery Corp. Inc. v. Babstock,2020-07-24,none,not,0,,ignored,1
+38459,2020 SCC 21,Nova Scotia (Attorney General) v. Judges of the Provincial Court and Family Court of Nova Scotia,2020-07-31,none,not,0,,ignored,1
+38498,2020 SCC 24,Michel v. Graydon,2020-09-18,none,not,0,,ignored,1
+38571,2020 SCC 25,Chandos Construction Ltd. v. Deloitte Restructuring Inc.,2020-10-02,none,not,0,,ignored,1
+38252,2020 SCC 26,Matthews v. Ocean Nutrition Canada Ltd.,2020-10-09,none,not,0,,ignored,1
+38741,2020 SCC 29,"Owners, Strata Plan LMS 3905 v. Crystal Square Parking Corp.",2020-10-23,none,not,0,,ignored,1
+39006,2020 SCC 31,R. v. Riley,2020-11-03,none,not,0,,ignored,1
+39019,2020 SCC 33,R. v. Langan,2020-11-05,none,not,0,,ignored,1
+38962,2020 SCC 34,R. v. Kishayinew,2020-11-05,none,not,0,,ignored,1
+38187,2020 SCC 35,1688782 Ontario Inc. v. Maple Leaf Foods Inc.,2020-11-06,none,not,0,,ignored,1
+38870,2020 SCC 36,R. v. Slatter,2020-11-06,none,not,0,,ignored,1
+38254,2020 SCC 37,Hydro-Québec v. Matta,2020-11-13,none,not,0,,ignored,1
+39163,2020 SCC 39,R. v. Delmas,2020-12-02,none,not,0,,ignored,1
+39109,2020 SCC 40,R. v. Mehari,2020-12-04,none,not,0,,ignored,1
+38938,2020 SCC 41,CO-Operators General Insurance Co. v. Sollio Groupe Coopératif,2020-12-07,none,not,0,,ignored,1
+39114,2020 SCC 42,R. v. W.M.,2020-12-10,none,not,0,,ignored,1
+38544,2020 SCC 43,Resolute FP Canada Inc. v. Hydro-Québec,2020-12-11,none,not,0,,ignored,1
+39084,2020 SCC 44,R. v. Cortes Rivera,2020-12-11,none,not,0,,ignored,1
+38463,2020 SCC 45,C.M. Callow Inc. v. Zollinger,2020-12-18,none,not,0,,ignored,1
+39049,2021 SCC 1,Armstrong v. Ward,2021-01-18,none,not,0,,ignored,1
+39131,2021 SCC 3,R. v. Deslauriers,2021-01-20,none,not,0,,ignored,1
+39134,2021 SCC 4,R. v. Murtaza,2021-01-21,none,not,0,,ignored,1
+39214,2021 SCC 5,R. v. Waterman,2021-01-22,none,not,0,,ignored,1
+38944,2021 SCC 6,R. v. T.J.M.,2021-01-29,none,not,0,,ignored,1
+38601,2021 SCC 7,Wastech Services Ltd. v. Greater Vancouver Sewerage and Drainage District,2021-02-05,none,not,0,,ignored,1
+39245,2021 SCC 8,R. v. W.O.,2021-02-19,none,not,0,,ignored,1
+39215,2021 SCC 12,R. v. Ghotra,2021-04-13,none,not,0,,ignored,1
+39372,2021 SCC 13,R. v. Sheikh,2021-04-16,none,not,0,,ignored,1
+39414,2021 SCC 14,R. v. Gul,2021-04-19,none,not,0,,ignored,1
+39466,2021 SCC 15,R. v. Ramos,2021-04-21,none,not,0,,ignored,1
+39401,2021 SCC 16,R. v. Smith,2021-04-22,none,not,0,,ignored,1
+38801,2021 SCC 20,R. v. G.F.,2021-05-14,none,not,0,,ignored,1
+39456,2021 SCC 21,R. v. Morrow,2021-05-19,none,not,0,,ignored,1
+38808,2021 SCC 24,Colucci v. Colucci,2021-06-04,none,not,0,,ignored,1
+38795,2021 SCC 28,Southwind v. Canada,2021-07-16,none,not,0,,ignored,1
+39122,2021 SCC 29,Corner Brook (City) v. Bailey,2021-07-23,none,not,0,,ignored,1
+38871,2021 SCC 30,Canada v. Canada North Group Inc.,2021-07-28,none,not,0,,ignored,1
+39182,2021 SCC 31,Grant Thornton LLP v. New Brunswick,2021-07-29,none,not,0,,ignored,1
+39274,2021 SCC 35,R. v. Dingwall,2021-10-08,none,not,0,,ignored,1
+39123,2021 SCC 36,Richardson v. Richardson,2021-10-13,none,not,0,,ignored,1
+39556,2021 SCC 40,R. v. Strathdee,2021-10-15,none,not,0,,ignored,1
+38904,2021 SCC 39,6362222 Canada inc. v. Prelco inc.,2021-10-15,none,not,0,,ignored,1
+39108,2021 SCC 41,Nelson (City) v. Marchi,2021-10-21,none,not,0,,ignored,1
+39130,2021 SCC 44,H.M.B. Holdings Ltd. v. Antigua and Barbuda,2021-11-04,none,not,0,,ignored,1
+39301,2021 SCC 45,R. v. Cowan,2021-11-05,none,not,0,,ignored,1
+38949,2021 SCC 47,Trial Lawyers Association of British Columbia v. Royal & Sun Alliance Insurance Company of Canada,2021-11-18,none,not,0,,ignored,1
+39567,2021 SCC 50,Kreke v. Alansari,2021-12-02,none,not,0,,ignored,1
+39220,2021 SCC 51,Canada v. Loblaw Financial Holdings Inc.,2021-12-03,none,not,0,,ignored,1
+39186,2021 SCC 53,Montréal (City) v. Deloitte Restructuring Inc.,2021-12-10,none,not,0,,ignored,1
+39155,2021 SCC 54,Association de médiation familiale du Québec v. Bouvier,2021-12-17,none,not,0,,ignored,1
+39699,2022 SCC 4,R. v. A.E.,2022-02-15,none,not,0,,ignored,1
+39701,2022 SCC 5,R. v. Brunelle,2022-03-15,none,not,0,,ignored,1
+39323,2022 SCC 6,Anderson v. Alberta,2022-03-18,none,not,0,,ignored,1
+39785,2022 SCC 7,R. v. White,2022-03-18,none,not,0,,ignored,1
+39817,2022 SCC 8,R. v. Pope,2022-03-21,none,not,0,,ignored,1
+39162,2022 SCC 10,R. v. Vallières,2022-03-31,none,not,0,,ignored,1
+39874,2022 SCC 13,R. v. Gerrard,2022-04-19,none,not,0,,ignored,1
+39654,2022 SCC 14,R. v. Alas,2022-04-21,none,not,0,,ignored,1
+39370,2022 SCC 15,R. v. J.D.,2022-04-22,none,not,0,,ignored,1
+39844,2022 SCC 20,R. v. Badger,2022-05-16,none,not,0,,ignored,1
+39533,2022 SCC 22,Barendregt v. Grebliunas,2022-05-20,none,not,0,,ignored,1
+39568,2022 SCC 25,R. v. Goforth,2022-06-10,none,not,0,,ignored,1
+39383,2022 SCC 26,Canada (Attorney General) v. Collins Family Trust,2022-06-17,none,not,0,,ignored,1
+39418,2022 SCC 30,"Society of Composers, Authors and Music Publishers of Canada v. Entertainment Software Association",2022-07-15,none,not,0,,ignored,1
+39559,2022 SCC 34,R. v. Schneider,2022-10-07,none,not,0,,ignored,1
+39599,2022 SCC 37,R. v. Nahanee,2022-10-27,none,not,0,,ignored,1
+40063,2022 SCC 40,R. v. Doxtator,2022-11-09,none,not,0,,ignored,1
+39547,2022 SCC 41,Peace River Hydro Partners v. Petrowest Corp.,2022-11-10,none,not,0,,ignored,1
+39879,2022 SCC 42,Des Groseillers v. Quebec (Agence du revenu),2022-11-17,none,not,0,,ignored,1
+39439,2022 SCC 43,Nova Chemicals Corp. v. Dow Chemical Co.,2022-11-18,none,not,0,,ignored,1
+39664,2022 SCC 44,R. v. Ramelson,2022-11-24,none,not,0,,ignored,1
+39676,2022 SCC 45,R. v. Jaffer,2022-11-24,none,not,0,,ignored,1
+39803,2022 SCC 46,R. v. Haniffa,2022-11-24,none,not,0,,ignored,1
+39871,2022 SCC 47,R. v. Dare,2022-11-24,none,not,0,,ignored,1
+39661,2022 SCC 48,Canada (Transportation Safety Board) v. Carroll‑Byrne,2022-11-25,none,not,0,,ignored,1
+40090,2022 SCC 49,R. v. Clark,2022-11-30,none,not,0,,ignored,1
+40039,2022 SCC 50,R. v. D.R.,2022-12-01,none,not,0,,ignored,1
+40038,2022 SCC 52,R. v. Furey,2022-12-02,none,not,0,,ignored,1
+40072,2022 SCC 53,R. v. Vernelus,2022-12-06,none,not,0,,ignored,1
+40147,2023 SCC 1,R. v. S.S.,2023-01-10,none,not,0,,ignored,1
+40285,2023 SCC 5,R. v. Metzger,2023-03-03,none,not,0,,ignored,1
+40331,2023 SCC 7,R. v. Chatillon,2023-03-15,none,not,0,,ignored,1
+39906,2023 SCC 10,Murray‑Hall v. Quebec (Attorney General),2023-04-14,none,not,0,,ignored,1
+39884,2023 SCC 13,Anderson v. Anderson,2023-05-12,none,not,0,,ignored,1
+40316,2023 SCC 15,R. v. Hay,2023-05-19,none,not,0,,ignored,1
+39869,2023 SCC 16,Deans Knight Income Corp. v. Canada,2023-05-26,none,not,0,,ignored,1
+39997,2023 SCC 18,R. v. Basque,2023-06-30,none,not,0,,ignored,1
+40049,2023 SCC 19,R. v. Abdullahi,2023-07-14,none,not,0,,ignored,1
+39855,2023 SCC 21,Mason v. Canada (Citizenship and Immigration),2023-09-27,none,not,0,,ignored,1
+40195,2023 SCC 23,Reference re Impact Assessment Act,2023-10-13,none,not,0,,ignored,1
+40330,2023 SCC 24,R. v. Johnson,2023-10-13,none,not,0,,ignored,1
+39931,2023 SCC 25,Ponce v. Société d’investissements Rhéaume ltée,2023-10-27,none,not,0,,ignored,1
+39754,2023 SCC 28,R. v. Greater Sudbury (City),2023-11-10,none,not,0,,ignored,1
+39920,2023 SCC 29,Sharp v. Autorité des marchés financiers,2023-11-17,none,not,0,,ignored,1
+40221,2023 SCC 32,R. v. B.E.M.,2023-12-08,none,not,0,,ignored,1
+40569,2023 SCC 33,R. v. Lindsay,2023-12-14,none,not,0,,ignored,1
+40500,2023 SCC 34,R. v. Lawlor,2023-12-15,none,not,0,,ignored,1
+40655,2024 SCC 1,R. v. Vu,2024-01-16,none,not,0,,ignored,1
+40394,2024 SCC 2,R. v. Landry,2024-01-17,none,not,0,,ignored,1
+40078,2024 SCC 4,Ontario (Attorney General) v. Ontario (Information and Privacy Commissioner),2024-02-02,none,not,0,,ignored,1
+40348,2024 SCC 8,Yatar v. TD Insurance Meloche Monnex,2024-03-15,none,not,0,,ignored,1
+40810,2024 SCC 9,R. v. Boudreau,2024-03-20,none,not,0,,ignored,1
+40350,2024 SCC 11,Eurobank Ergasias S.A. v. Bombardier inc.,2024-04-05,none,not,0,,ignored,1
+40941,2024 SCC 14,R. v. D.F.,2024-04-22,none,not,0,,ignored,1
+40302,2024 SCC 17,St. John’s (City) v. Lynch,2024-05-10,none,not,0,,ignored,1
+40701,2024 SCC 18,R. v. Lozada,2024-05-17,none,not,0,,ignored,1
+40197,2024 SCC 20,Earthco Soil Mixtures Inc. v. Pine Valley Enterprises Inc.,2024-05-31,none,not,0,,ignored,1
+40276,2024 SCC 23,Dow Chemical Canada ULC v. Canada,2024-06-28,none,not,0,,ignored,1
+40346,2024 SCC 24,Iris Technologies Inc. v. Canada,2024-06-28,none,not,0,,ignored,1
+40396,2024 SCC 28,Poonian v. British Columbia (Securities Commission),2024-07-31,none,not,0,,ignored,1
+40319,2024 SCC 29,R. v. Charles,2024-09-25,none,not,0,,ignored,1
+40614,2024 SCC 30,International Air Transport Association v. Canada (Transportation Agency),2024-10-04,none,not,0,,ignored,1
+40399,2024 SCC 32,Scott v. Golden Oaks Enterprises Inc.,2024-10-11,none,not,0,,ignored,1
+40166,2024 SCC 31,Aquino v. Bondfield Construction Co.,2024-10-11,none,not,0,,ignored,1
+40558,2024 SCC 34,R. v. Wolfe,2024-10-18,none,not,0,,ignored,1
+40582,2024 SCC 36,Auer v. Auer,2024-11-08,none,not,0,,ignored,1
+40749,2024 SCC 38,R. v. T.J.F.,2024-11-15,none,not,0,,ignored,1
+40864,2024 SCC 40,Sanis Health Inc. v. British Columbia,2024-11-29,none,not,0,,ignored,1
+41269,2024 SCC 41,R. v. Stevenson,2024-12-05,none,not,0,,ignored,1
+40602,2024 SCC 43,Quebec (Commission des droits de la personne et des droits de la jeunesse) v. Directrice de la protection de la jeunesse du CISSS A,2024-12-20,none,not,0,,ignored,1
+41220,2025 SCC 1,R. v. Hanrahan,2025-01-21,none,not,0,,ignored,1
+41320,2025 SCC 2,R. v. Bilodeau,2025-02-19,none,not,0,,ignored,1
+41262,2025 SCC 3,R. v. Chicoine-Joubert,2025-02-20,none,not,0,,ignored,1
+40740,2025 SCC 4,Saskatchewan (Environment) v. Métis Nation – Saskatchewan,2025-02-28,none,not,0,,ignored,1
+41421,2025 SCC 7,R. v. R.A.,2025-03-20,none,not,0,,ignored,1
+41422,2025 SCC 8,R. v. P.B.,2025-03-21,none,not,0,,ignored,1
+41405,2025 SCC 9,R. v. Chizanga,2025-03-24,none,not,0,,ignored,1
+41287,2025 SCC 10,R. v. Donawa,2025-03-26,none,not,0,,ignored,1
+41322,2025 SCC 11,R. v. Kwon,2025-03-27,none,not,0,,ignored,1
+40839,2025 SCC 12,R. v. Pan,2025-04-10,none,not,0,,ignored,1
+41434,2025 SCC 14,R. v. Underwood,2025-04-17,none,not,0,,ignored,1
+40776,2025 SCC 15,Telus Communications Inc. v. Federation of Canadian Municipalities,2025-04-25,none,not,0,,ignored,1
+40786,2025 SCC 17,Opsis Airport Services Inc. v. Quebec (Attorney General),2025-05-30,none,not,0,,ignored,1
+41108,2025 SCC 20,Dunmore v. Mehralian,2025-06-20,none,not,0,,ignored,1
+40840,2025 SCC 21,Pepa v. Canada (Citizenship and Immigration),2025-06-27,none,not,0,,ignored,1
+40696,2025 SCC 27,Sinclair v. Venezia Turismo,2025-07-31,none,not,0,,ignored,1
+40908,2025 SCC 28,Kosicki v. Toronto (City),2025-09-19,none,not,0,,ignored,1
+41131,2025 SCC 30,Mohawk Council of Kanesatake v. Sylvestre,2025-10-10,none,not,0,,ignored,1
+41730,2025 SCC 37,R. v. W.W.,2025-11-14,none,not,0,,ignored,1
+40853,2025 SCC 39,Lundin Mining Corp. v. Markowich,2025-11-28,none,not,0,,ignored,1
+41785,2025 SCC 40,R. v. Ouellet,2025-12-03,none,not,0,,ignored,1
+41420,2025 SCC 41,R. v. B.F.,2025-12-05,none,not,0,,ignored,1
+41754,2025 SCC 42,R. v. DeSutter,2025-12-05,none,not,0,,ignored,1
+41036,2025 SCC 44,Sainte‑Julie (City) v. Investissements Laroda inc.,2025-12-19,none,not,0,,ignored,1

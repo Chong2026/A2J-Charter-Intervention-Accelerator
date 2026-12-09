@@ -131,6 +131,14 @@ def test_non_charter_case_with_empty_keywords():
     assert classify_charter(kw, summ) == (0, "")
 
 
+def test_charter_flag_from_keyword_heading():
+    # Newer dockets use "Charter" as a heading of its own, e.g. 2018 SCC 33 (TWU).
+    assert classify_charter("Charter \u2014 Freedom of religion \u2014 Equality rights", "") == (1, "keywords")
+    assert classify_charter("Canadian Charter (Criminal) - Search and seizure", "") == (1, "keywords")
+    # ...but not another charter mentioned in passing
+    assert classify_charter("Civil rights - Quebec Charter of human rights and freedoms - Discrimination", "") == (0, "")
+
+
 def test_charter_flag_falls_back_to_summary():
     assert classify_charter("", "Challenge under s. 8 of the Charter") == (1, "summary")
 

@@ -6,6 +6,7 @@ Kept network code (send_email) separate from the pure formatting function
 import smtplib
 from email.message import EmailMessage
 
+from agent_matching import format_suggestions_text
 from charter_tags import describe
 
 # Human-readable labels for the deadline "kind" codes from scc_parse.parse_schedule
@@ -24,7 +25,8 @@ KIND_LABELS = {
 
 
 def format_alert_email(cases: list[dict], focus: list[str] | None = None) -> tuple[str, str]:
-    """cases: [{case_no, title, granted_on, appeal_from, charter_basis, docket_url, deadlines: [(kind, due_date)]}]
+    """cases: [{case_no, title, granted_on, appeal_from, charter_basis, docket_url, deadlines: [(kind, due_date)],
+               agents (optional): agent_matching.suggest_agents output}]
 
     Returns (subject, plain-text body). Cases should already be sorted the way
     you want them to appear (run_monitor sorts by granted_on).
@@ -64,10 +66,38 @@ def format_alert_email(cases: list[dict], focus: list[str] | None = None) -> tup
                 lines.append(f"    {due}  {KIND_LABELS.get(kind, kind)}")
         else:
             lines.append("  --> Deadlines not yet posted by the Registrar; will appear once published.")
+        lines.extend(format_suggestions_text(c.get("agents") or []))
         lines.append("")
 
     lines.append("-- A2J Charter Intervention Accelerator (SCC Charter Intervention Monitor)")
     return subject, "\n".join(lines)
+
+
+SITE_URL = "https://chong2026.github.io/A2J-Charter-Intervention-Accelerator/"
+
+
+def subscriber_footer(sections: list[str]) -> str:
+    """Why the subscriber is getting this, and how to stop."""
+    which = (f"Charter cases raising {', '.join(sections)}" if sections else "every new Charter case")
+    return ("\n".join([
+        "",
+        f"You are receiving this because you asked for alerts from the SCC Charter Intervention Monitor ({which}).",
+        "To change your sections or stop these emails, reply to this message.",
+        f"Open cases, deadlines and Ottawa agents: {SITE_URL}",
+    ]))
+
+
+def format_subscriber_email(cases: list[dict], sections: list[str]) -> tuple[str, str]:
+    """The alert for one subscriber: only the cases matching their sections, plus the footer."""
+    subject, body = format_alert_email(cases, focus=sections or None)
+    if not subject:
+        return "", ""
+    if sections:   # the general wording, not the maintainer's "priority alert" wording
+        body = body.replace("Priority alert: the following newly granted case(s) raise "
+                            f"{', '.join(sections)}. They are also included in the general alert.",
+                            f"The Charter Intervention Monitor found the following newly granted case(s) raising "
+                            f"{', '.join(sections)}:", 1)
+    return subject, body + "\n" + subscriber_footer(sections)
 
 
 def send_email(*, smtp_host: str, smtp_port: int, smtp_user: str, smtp_pass: str,

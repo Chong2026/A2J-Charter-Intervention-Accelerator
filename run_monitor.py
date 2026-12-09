@@ -15,6 +15,7 @@ Recently granted cases are re-checked on later runs until their schedule/keyword
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -25,7 +26,8 @@ import requests
 from scc_tracker import parse_counsel, parse_parties, parse_proceedings, parse_public_documents, summarise
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
-from alerts import format_alert_email, send_email
+import agent_matching
+from alerts import format_alert_email, format_subscriber_email, send_email
 from charter_tags import matches_filter, parse_filter, tag_charter_case
 
 FEED_URL = "https://decisions.scc-csc.ca/scc-csc/scc-l-csc-a/en/json/rss.do"
@@ -286,18 +288,24 @@ def refresh_recent(db, fetcher: Fetcher):
 
 
 def get_unalerted_charter_cases(db) -> list[dict]:
+    return get_charter_cases_for_alert(db, only_unalerted=True)
+
+
+def get_charter_cases_for_alert(db, only_unalerted: bool = True) -> list[dict]:
     rows = db.execute(
         "SELECT case_no, title, docket_url, granted_on, appeal_from, charter_tags FROM pending_cases "
-        "WHERE is_charter = 1 AND alerted = 0 ORDER BY granted_on"
+        "WHERE is_charter = 1" + (" AND alerted = 0" if only_unalerted else "") + " ORDER BY granted_on"
     ).fetchall()
     cases = []
+    agents = agent_matching.load_agents() if rows else None     # Stage 2: Ottawa agents for each alert
     for case_no, title, docket_url, granted_on, appeal_from, tags in rows:
         deadlines = db.execute(
             "SELECT kind, due_date FROM pending_deadlines WHERE case_no=? ORDER BY due_date", (case_no,)
         ).fetchall()
         cases.append({"case_no": case_no, "title": title, "docket_url": docket_url,
                       "granted_on": granted_on, "appeal_from": appeal_from, "deadlines": deadlines,
-                      "tags": split_tags(tags)})
+                      "tags": split_tags(tags),
+                      "agents": agent_matching.suggest_agents(agents, split_tags(tags))})
     return cases
 
 
@@ -365,6 +373,90 @@ def send_health_warning(problems: list[str]):
         print(f"! Could not send the health warning email: {e}", file=sys.stderr)
 
 
+_EMAIL = re.compile(r"^[^@\s|,;]+@[^@\s|,;]+\.[A-Za-z]{2,}$")
+
+
+def parse_subscribers(raw: str | None) -> tuple[list[dict], int]:
+    """ALERT_SUBSCRIBERS (a GitHub secret), one subscriber per line:
+
+        clinic@example.org
+        prof@example.ca | s. 7, s. 15
+
+    No sections = every Charter case. Blank lines and lines starting with # are ignored.
+    Returns ([{"email", "sections"}], number of unreadable lines). The same address twice
+    keeps the last line."""
+    subs, bad = {}, 0
+    for line in (raw or "").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        email, _, secs = line.partition("|")
+        email = email.strip()
+        if not _EMAIL.match(email):
+            bad += 1
+            continue
+        secs = secs.strip()
+        subs[email.lower()] = {"email": email, "sections": [] if secs.lower() in ("", "all") else parse_filter(secs)}
+    return list(subs.values()), bad
+
+
+def plan_subscriber_emails(cases: list[dict], subscribers: list[dict]) -> list[tuple[str, str, str]]:
+    """[(to, subject, body)]: each subscriber gets the cases matching their sections, if any."""
+    out = []
+    for sub in subscribers:
+        mine = [c for c in cases if matches_filter(c["tags"], sub["sections"])]
+        if mine:
+            subject, body = format_subscriber_email(mine, sub["sections"])
+            out.append((sub["email"], subject, body))
+    return out
+
+
+def mask(email: str) -> str:
+    """'jane.doe@example.org' -> 'ja***@example.org' for logs (Actions logs are public on a public repo)."""
+    user, _, domain = email.partition("@")
+    return f"{user[:2]}***@{domain}"
+
+
+def send_to_subscribers(cases: list[dict]) -> None:
+    """Email each subscriber (ALERT_SUBSCRIBERS) the newly alerted cases that match their sections.
+    One email per person, addressed to them alone. A failure for one subscriber is reported
+    and the others still go out."""
+    subs, bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
+    if bad:
+        print(f"! {bad} line(s) in ALERT_SUBSCRIBERS are not 'email' or 'email | sections'; skipped.", file=sys.stderr)
+    sent = failed = 0
+    for to, subject, body in plan_subscriber_emails(cases, subs):
+        try:
+            smtp_send(subject, body, to)
+            sent += 1
+        except Exception as e:
+            failed += 1
+            print(f"! Failed to email subscriber {mask(to)}: {type(e).__name__}", file=sys.stderr)
+    if subs:
+        print(f"Subscribers: {len(subs)}; emailed {sent}" + (f", failed {failed}" if failed else ""))
+
+
+def preview_alerts(db, n: int = 3) -> None:
+    """Print the emails the Monitor would send for the n most recent Charter cases, without
+    sending anything or contacting the SCC: to check ALERT_SUBSCRIBERS and the wording."""
+    rows = db.execute("SELECT case_no FROM pending_cases WHERE is_charter = 1 ORDER BY granted_on DESC LIMIT ?",
+                      (n,)).fetchall()
+    keep = {r[0] for r in rows}
+    cases = [c for c in get_charter_cases_for_alert(db, only_unalerted=False) if c["case_no"] in keep]
+    subject, body = format_alert_email(cases)
+    print(f"=== To the maintainer (ALERT_TO) ===\nSubject: {subject}\n\n{body}\n")
+    subs, bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
+    print(f"=== Subscribers: {len(subs)} read from ALERT_SUBSCRIBERS" + (f", {bad} unreadable line(s)" if bad else "") + " ===")
+    planned = {to: (subj, b) for to, subj, b in plan_subscriber_emails(cases, subs)}
+    for sub in subs:
+        secs = ", ".join(sub["sections"]) or "all Charter cases"
+        if sub["email"] in planned:
+            subj, b = planned[sub["email"]]
+            print(f"\n--- To {sub['email']} ({secs}) ---\nSubject: {subj}\n\n{b}")
+        else:
+            print(f"\n--- To {sub['email']} ({secs}): nothing in these cases ---")
+
+
 def maybe_send_alerts(db):
     """Email the not-yet-alerted Charter cases, if SMTP is configured.
 
@@ -402,8 +494,9 @@ def maybe_send_alerts(db):
             return  # nothing marked, so the next run tries again
         print(f"\nSent: {subject}")
 
+    send_to_subscribers(to_mark)
     mark_alerted(db, [c["case_no"] for c in to_mark])
-    print(f"Marked {len(to_mark)} Charter case(s) as alerted ({os.environ['ALERT_TO']}).")
+    print(f"Marked {len(to_mark)} Charter case(s) as alerted.")
 
 
 def report(db):
@@ -426,7 +519,15 @@ def report(db):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default="data/monitor.sqlite", help="SQLite file (default: data/monitor.sqlite)")
+    ap.add_argument("--preview-alerts", action="store_true",
+                    help="print the emails for the 3 most recent Charter cases (maintainer and each subscriber "
+                         "in ALERT_SUBSCRIBERS) without sending anything or contacting the SCC")
     args = ap.parse_args()
+    if args.preview_alerts:
+        db = sqlite3.connect(args.db)
+        ensure_schema(db)
+        preview_alerts(db)
+        return
 
     contact = os.environ.get("SCC_MONITOR_CONTACT")
     if not contact:

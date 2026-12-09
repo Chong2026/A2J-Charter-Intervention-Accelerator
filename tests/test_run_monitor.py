@@ -153,3 +153,54 @@ def test_plan_alert_emails_modes():
     # only: just case 1; case 2 stays un-alerted
     emails, marked = run_monitor.plan_alert_emails([a, b], ["s. 7"], "only")
     assert len(emails) == 1 and "Case 2" not in emails[0][1] and marked == [a]
+
+
+def test_parse_subscribers():
+    raw = """
+    # pilot subscribers
+    clinic@example.org
+    Prof.Name@example.ca | s.7, s 15
+    all@example.com | all
+    not an email | s. 7
+    clinic@example.org | s. 8
+    """
+    subs, bad = run_monitor.parse_subscribers(raw)
+    assert bad == 1
+    assert subs == [{"email": "clinic@example.org", "sections": ["s. 8"]},       # later line wins
+                    {"email": "Prof.Name@example.ca", "sections": ["s. 7", "s. 15"]},
+                    {"email": "all@example.com", "sections": []}]
+    assert run_monitor.parse_subscribers(None) == ([], 0)
+
+
+def test_plan_subscriber_emails_filters_by_section():
+    a, b = _case("1", ["s. 7 – arbitrariness"]), _case("2", ["s. 8"])
+    subs = [{"email": "seven@example.org", "sections": ["s. 7"]},
+            {"email": "every@example.org", "sections": []},
+            {"email": "fifteen@example.org", "sections": ["s. 15"]}]
+    plan = run_monitor.plan_subscriber_emails([a, b], subs)
+    assert [p[0] for p in plan] == ["seven@example.org", "every@example.org"]      # nothing for s. 15
+    to, subject, body = plan[0]
+    assert subject == "[s. 7] 1 new Charter case granted leave to appeal at the SCC"
+    assert "Case 1" in body and "Case 2" not in body
+    assert "Priority alert" not in body and "raising s. 7" in body
+    assert "You are receiving this because you asked for alerts" in body and "reply to this message" in body
+    assert "Case 1" in plan[1][2] and "Case 2" in plan[1][2] and "every new Charter case" in plan[1][2]
+
+
+def test_send_to_subscribers_one_email_each_and_survives_failures(monkeypatch, capsys):
+    sent = []
+
+    def fake_send(subject, body, to_addr=None):
+        if to_addr == "broken@example.org":
+            raise OSError("mailbox unavailable")
+        sent.append(to_addr)
+    monkeypatch.setattr(run_monitor, "smtp_send", fake_send)
+    monkeypatch.setenv("ALERT_SUBSCRIBERS", "a@example.org\nbroken@example.org\nb@example.org | s. 8")
+    run_monitor.send_to_subscribers([_case("1", ["s. 8"])])
+    assert sent == ["a@example.org", "b@example.org"]
+    out = capsys.readouterr()
+    assert "emailed 2, failed 1" in out.out and "br***@example.org" in out.err and "broken@" not in out.err
+
+
+def test_mask():
+    assert run_monitor.mask("jane.doe@example.org") == "ja***@example.org"

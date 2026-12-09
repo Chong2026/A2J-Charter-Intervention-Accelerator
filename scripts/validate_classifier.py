@@ -28,6 +28,14 @@ Two steps:
      uv run --with pandas python scripts/validate_classifier.py score
 
 Set SCC_MONITOR_CONTACT first (same as for run_monitor.py).
+
+Quicker alternative -- reclassified (no internet, no hand labelling):
+the 872 SCC cases (2011-2025) hand-reviewed during the Charter reclassification
+(docs/CHARTER_RECLASSIFICATION.md) are a ready-made answer key. This runs the
+classifier over the cached docket pages of all of them, prints the figures and
+writes every case with its result to data/classifier_validation_reclassified.csv.
+
+     python scripts/validate_classifier.py reclassified
 """
 import argparse
 import os
@@ -154,15 +162,86 @@ def cmd_score():
         print(f"Note: {len(unlabelled)} row(s) still have no manual_label and are ignored: "
               f"{', '.join(unlabelled['docket'].head(10))}{' ...' if len(unlabelled) > 10 else ''}\n")
     rows = [r for r in df.to_dict("records") if r["predicted"] in ("0", "1")]
-    s = score(rows)
+    print_score(score(rows))
+
+
+def print_score(s: dict, show_dockets: bool = True):
+    def ids(key):
+        return f"  {s[key]}" if show_dockets else ""
     print(f"Labelled cases scored: {s['labelled']}")
     print(f"  Charter caught (true positives):   {s['tp']}")
-    print(f"  Charter missed (false negatives):  {s['fn']}  {s['missed_dockets']}")
-    print(f"  False alarms (false positives):    {s['fp']}  {s['false_alarm_dockets']}")
+    print(f"  Charter missed (false negatives):  {s['fn']}{ids('missed_dockets')}")
+    print(f"  False alarms (false positives):    {s['fp']}{ids('false_alarm_dockets')}")
     print(f"  Correctly ignored (true negatives): {s['tn']}")
     print(f"\nAccuracy:  {s['accuracy']}%")
     print(f"Recall:    {s['recall']}%   (of real Charter cases, how many the Monitor flags)")
     print(f"Precision: {s['precision']}%   (of the Monitor's flags, how many are real Charter cases)")
+
+
+RECLASS_DIR = ROOT / "data" / "reclassify"
+RECLASS_OUTPUT = ROOT / "data" / "classifier_validation_reclassified.csv"
+
+
+def _has_keywords(kw: str) -> bool:
+    return (kw or "").strip().lower() not in ("", "none", "none.")
+
+
+def reclassified_rows(review_csv: Path, pages_jsonl: Path) -> list[dict]:
+    """One row per reviewed case: the hand-reviewed answer and the classifier's guess.
+
+    A case counts as Charter when the review put it in the Charter layer (tier
+    core or argued); 'incidental' and 'none' count as not Charter.
+    """
+    import csv
+    import json
+
+    from scc_parse import classify_charter
+
+    pages = {}
+    with open(pages_jsonl, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                d = json.loads(line)
+                pages[str(d["docket"])] = d
+    rows = []
+    with open(review_csv, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            page = pages.get(str(r["docket"]))
+            if page is None:
+                continue
+            kw, summary = page.get("keywords") or "", page.get("summary") or ""
+            pred, basis = classify_charter(kw, summary)
+            label = "charter" if r.get("layer") == "charter" else "not"
+            result = {(1, "charter"): "caught", (0, "charter"): "MISSED",
+                      (1, "not"): "FALSE ALARM", (0, "not"): "ignored"}[(pred, label)]
+            rows.append({
+                "docket": r["docket"], "citation": r.get("citation", ""),
+                "case_name": r.get("case_name", ""), "decision_date": r.get("decision_date", ""),
+                "tier": (r.get("manual_tier") or r.get("suggested_tier") or "").strip(),
+                "manual_label": label, "predicted": pred, "basis": basis, "result": result,
+                "has_keywords": int(_has_keywords(kw)),
+            })
+    return rows
+
+
+def cmd_reclassified():
+    import csv
+
+    review = RECLASS_DIR / "scc_charter_review.csv"
+    pages = RECLASS_DIR / "cache" / "docket_pages.jsonl"
+    for p in (review, pages):
+        if not p.exists():
+            sys.exit(f"{p} not found -- it comes from scripts/reclassify_scc.py (see docs/CHARTER_RECLASSIFICATION.md).")
+    rows = reclassified_rows(review, pages)
+    with open(RECLASS_OUTPUT, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print("All reviewed cases (ground truth: Charter layer = core or argued)\n")
+    print_score(score(rows), show_dockets=False)
+    print("\nOnly dockets whose page has subject keywords (the Monitor's main signal)\n")
+    print_score(score([r for r in rows if r["has_keywords"]]), show_dockets=False)
+    print(f"\nEvery case and its result: {RECLASS_OUTPUT.relative_to(ROOT)}")
 
 
 def main():
@@ -172,9 +251,12 @@ def main():
     s.add_argument("--n", type=int, default=30, help="cases per group (default 30)")
     s.add_argument("--seed", type=int, default=2026, help="random seed, for a reproducible sample")
     sub.add_parser("score", help="compute accuracy from the labelled CSV")
+    sub.add_parser("reclassified", help="score against the 872 hand-reviewed cases (offline)")
     args = ap.parse_args()
     if args.cmd == "sample":
         cmd_sample(args.n, args.seed)
+    elif args.cmd == "reclassified":
+        cmd_reclassified()
     else:
         cmd_score()
 

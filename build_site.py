@@ -3,6 +3,7 @@
 Writes these files to site/ (published by GitHub Pages):
   index.html    open Charter cases, their Charter issues and intervention deadlines
   tracker.html  every Charter appeal followed so far: stage, interveners, hearing, judgment, docket history
+  agents.html   Ottawa agents who have acted for non-government interveners in Charter cases (Stage 2)
   analysis.html past interveners and counsel, 2011-2025: links to the network map and the charts
   network.html  the interactive network map (copied from visualizations/)
   charts/       heatmap and dashboards (copied from visualizations/)
@@ -15,12 +16,14 @@ Usage:  python build_site.py [--db data/monitor.sqlite] [--out site]
 import argparse
 import html
 import json
+import os
 import re
 import shutil
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import agent_matching
 from alerts import KIND_LABELS
 from charter_tags import LABELS
 from scc_tracker import STAGE_LABELS, parse_filings
@@ -110,6 +113,16 @@ table.materials td { font-size: 14px; }
 .interveners { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 table.history td:first-child { white-space: nowrap; }
 table.history td { font-size: 13px; }
+.agents ol { margin: 8px 0 0; padding-left: 20px; }
+.agents li { margin: 0 0 8px; }
+.agents .who { font-weight: 600; }
+table.agents-table td, table.agents-table th { font-size: 14px; vertical-align: top; text-align: left;
+  padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+table.agents-table th { color: var(--muted); font-weight: 600; font-size: 13px; }
+table.agents-table td:first-child { font-weight: 600; color: var(--text); }
+table.agents-table td.n, table.agents-table th.n { text-align: right; padding-right: 18px; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.wide { max-width: 1240px; }
 """
 
 RECORDS_REQUEST_URL = "https://www.scc-csc.ca/cases-dossiers/records-documents/request-demande/"
@@ -352,9 +365,92 @@ def _card(c: dict, today: date, state: str) -> str:
       <p class="meta">{' · '.join(x for x in meta if x)}</p>
       <div class="issues">{_issue_chips(c['charter_issues'])}</div>
       {key}
+      {_agents_block(c) if state in ("open", "pending") else ""}
       {progress}
       {schedule}
     </article>"""
+
+
+AGENTS_NOTE = ("From the SCC dockets of 2011&ndash;2025: Ottawa agents who acted for non-government interveners in "
+               "Charter cases raising the same sections, at most one per firm. Whether they acted pro bono is not "
+               "recorded; this is a starting point for outreach, not an endorsement.")
+
+
+def _agents_block(c: dict) -> str:
+    """Stage 2: Ottawa agents with experience in this case's Charter sections."""
+    sug = c.get("agent_suggestions") or []
+    if not sug:
+        return ""
+    items = []
+    for a in sug:
+        where = " · ".join(_esc(x) for x in (a["firm"], a["city"]) if x)
+        n = a["matching_cases"]
+        detail = (f"{n} past case{'s' if n != 1 else ''} on {_esc(', '.join(a['sections']))}, most recently "
+                  f"{a['last_year']}" + (f"; acted for {_esc(', '.join(a['interveners']))}" if a["interveners"] else ""))
+        items.append(f'<li><span class="who">{_esc(a["name"])}</span>' + (f" · {where}" if where else "") +
+                     f'<br><span class="note">{detail}</span></li>')
+    return (f'<details class="agents"><summary>Ottawa agents with experience in these sections</summary>'
+            f'<ol>{"".join(items)}</ol><p class="note">{AGENTS_NOTE} '
+            f'<a href="agents.html">All Ottawa agents</a> · <a href="network.html">Network map</a></p></details>')
+
+
+def build_agents_html(rows: list[dict], now: datetime) -> str:
+    """agents.html: every Ottawa agent who acted for a non-government intervener in a Charter case."""
+    keys = sorted({k for r in rows for k in _section_keys(r["sections"]).split()}, key=lambda k: int(k[1:]))
+    filters = "".join(f'<button type="button" data-filter="{k}">s. {"16–23" if k == "s16" else k[1:]}</button>'
+                      for k in keys)
+    body = []
+    for r in rows:
+        counts = {}
+        for sec, n in r["section_counts"].items():
+            k = _section_keys([sec])
+            if k:
+                counts[k] = counts.get(k, 0) + n
+        top = ", ".join(r["sections"][:4])
+        body.append(
+            f'<tr data-counts="{_esc(json.dumps(counts))}" data-total="{r["cases"]}">'
+            f'<td>{_esc(r["name"])}</td><td>{_esc(r["firm"])}</td><td>{_esc(r["city"])}</td>'
+            f'<td class="n count">{r["cases"]}</td><td class="n">{r["last_year"]}</td>'
+            f'<td>{_esc(top)}</td><td>{_esc("; ".join(r["interveners"]))}</td></tr>')
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ottawa agents in SCC Charter cases, 2011-2025</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap">
+  <h1>Ottawa agents in SCC Charter cases</h1>
+  <p class="lede">Every party before the Supreme Court of Canada needs an Ottawa agent. These lawyers acted as
+    agent for non-government interveners in Charter cases decided from 2011 to 2025, according to the SCC dockets.
+    Pick a section to rank them by experience in it.</p>
+  <div class="actions"><a class="btn" href="index.html">Open Charter cases</a><a class="btn" href="network.html">Network map</a>
+    <a class="btn" href="analysis.html">Charts</a></div>
+  <p class="updated">{len(rows)} agents · whether an agent acted pro bono is not recorded on the docket; contact details
+    are on each SCC docket. Not an endorsement.</p>
+</div></header>
+<main class="wrap wide">
+  <div class="filters" role="group" aria-label="Rank by Charter section"><button type="button" data-filter="" aria-pressed="true">All sections</button>{filters}</div>
+  <table class="agents-table"><thead><tr><th>Agent</th><th>Firm (most recent)</th><th>City</th>
+    <th id="count-head" class="n">Charter cases</th><th class="n">Last</th><th>Main sections</th><th>Interveners most often acted for</th></tr></thead>
+  <tbody id="agents">{"".join(body)}</tbody></table>
+</main>
+<script>
+(function () {{
+  var buttons = document.querySelectorAll('.filters button'), tbody = document.getElementById('agents');
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+  buttons.forEach(function (b) {{
+    b.addEventListener('click', function () {{
+      var key = b.getAttribute('data-filter');
+      buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
+      document.getElementById('count-head').textContent = key ? 'Cases on s. ' + key.slice(1) : 'Charter cases';
+      var n = function (r) {{ return key ? (JSON.parse(r.getAttribute('data-counts'))[key] || 0) : +r.getAttribute('data-total'); }};
+      rows.sort(function (a, b) {{ return n(b) - n(a); }});
+      rows.forEach(function (r) {{ r.hidden = n(r) === 0; r.querySelector('.count').textContent = n(r); tbody.appendChild(r); }});
+    }});
+  }});
+}})();
+</script>
+</body></html>
+"""
 
 
 def _lower_court_link(c: dict) -> str:
@@ -558,6 +654,9 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
     progress_html = "".join(_card(c, today, "in_progress") for c in in_progress)
     closed_html = "".join(_card(c, today, "closed") for c in closed)
     updated = _nice_date(now.date().isoformat())
+    # SUBSCRIBE_URL (a repository variable): sign-up form or mailto: link for email alerts
+    sub_url = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    subscribe = f'<a class="btn primary" href="{_esc(sub_url)}">Get email alerts</a>' if sub_url else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -576,9 +675,10 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
       seek leave to intervene. Built for legal clinics and pro bono counsel deciding whether to bring
       a community's perspective to the Court.</p>
     <div class="actions">
-      <a class="btn primary" href="calendar.ics">Add deadlines to your calendar</a>
+      {subscribe}<a class="btn{'' if subscribe else ' primary'}" href="calendar.ics">Add deadlines to your calendar</a>
       <a class="btn" href="tracker.html">All Charter appeals</a>
       <a class="btn" href="analysis.html">Past interveners and counsel</a>
+      <a class="btn" href="agents.html">Ottawa agents</a>
       <a class="btn" href="cases.json">Data (JSON)</a>
       <a class="btn" href="{REPO_URL}">Source code</a>
     </div>
@@ -595,12 +695,17 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
 <footer>
   <div class="wrap">
     <p><strong>How this works.</strong> Each day the Monitor reads the SCC's public feed of leave decisions,
-      keeps the applications that were granted, and flags Charter cases from the subject keywords the
-      Registry assigns to each docket (96.7% accurate on a hand-checked sample of 60 dockets).
+      keeps the applications that were granted, and flags Charter cases from the subject keywords and
+      summary the Registry posts on each docket. Tested on 872 SCC appeals from 2011 to 2025 that were
+      reviewed by hand, 98% of the cases it flags are Charter cases and it catches about 4 in 5 Charter
+      cases (79%); the ones it misses argue the Charter without naming it in the keywords or summary.
       Deadlines come from the Registrar's scheduling letter on the docket.</p>
     <p><strong>Always verify.</strong> This is a research tool, not legal advice. Confirm every date on the
       SCC docket and in the <a href="https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-156/">Rules of the Supreme Court of
       Canada</a> before relying on it. Some Charter cases may be missed or mislabelled.</p>
+    <p><strong>Source.</strong> Case information is reproduced from the dockets on the
+      <a href="https://www.scc-csc.ca/">Supreme Court of Canada website</a>; each case links to its docket.
+      This is not an official version and is not affiliated with or endorsed by the Court.</p>
     <p>Part of the <a href="{REPO_URL}">A2J Charter Intervention Accelerator</a>, funded through the Innovation
       Fellowship of the Access to Algorithmic Justice (A2AJ) Project at Osgoode Hall Law School, York University,
       with support from the Law Foundation of Ontario. Code under the MIT Licence.</p>
@@ -640,14 +745,20 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
 """
 
 
-def build_site(db_path: str, out_dir: str, today: date | None = None, now: datetime | None = None) -> dict:
+def build_site(db_path: str, out_dir: str, today: date | None = None, now: datetime | None = None,
+               agents_dir: str | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     today = today or now.date()
     db = sqlite3.connect(db_path)
     cases = load_cases(db)
     open_, pending, in_progress, closed = split_cases(cases, today)
+    agents = agent_matching.load_agents(agents_dir)
+    for c in open_ + pending:
+        c["agent_suggestions"] = agent_matching.suggest_agents(agents, c["charter_issues"])
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    if agents:
+        (out / "agents.html").write_text(build_agents_html(agent_matching.directory(agents), now), encoding="utf-8")
     (out / "index.html").write_text(build_html(cases, today, now), encoding="utf-8")
     (out / "calendar.ics").write_text(build_ics(open_ + pending + in_progress, now), encoding="utf-8", newline="")
     (out / "cases.json").write_text(json.dumps({
@@ -690,6 +801,7 @@ def build_analysis_html() -> str:
   <div class="actions">
     <a class="btn primary" href="network.html">Open the network map</a>
     <a class="btn" href="index.html">Open Charter cases</a>
+    <a class="btn" href="agents.html">Ottawa agents</a>
     <a class="btn" href="{REPO_URL}/tree/main/data/clean">Data (CSV)</a>
   </div>
 </div></header>

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
-from validate_classifier import pick_sample, score  # noqa: E402
+from validate_classifier import pick_sample, reclassified_rows, score  # noqa: E402
 
 
 def test_pick_sample_is_reproducible_and_disjoint():
@@ -40,3 +40,28 @@ def test_score_counts_and_ignores_unlabelled():
 
 def test_score_empty():
     assert score([])["accuracy"] is None
+
+
+def test_reclassified_rows(tmp_path):
+    import json
+    review = tmp_path / "review.csv"
+    review.write_text(
+        "docket,citation,case_name,decision_date,suggested_tier,manual_tier,layer\n"
+        "1,2020 SCC 1,A,2020-01-01,core,,charter\n"
+        "2,2020 SCC 2,B,2020-01-02,none,argued,charter\n"
+        "3,2020 SCC 3,C,2020-01-03,core,incidental,general\n"
+        "4,2020 SCC 4,D,2020-01-04,none,,general\n"
+        "5,2020 SCC 5,E,2020-01-05,core,,charter\n", encoding="utf-8")
+    pages = tmp_path / "pages.jsonl"
+    pages.write_text("\n".join(json.dumps(d) for d in [
+        {"docket": "1", "keywords": "Charter of Rights - Search", "summary": ""},
+        {"docket": "2", "keywords": "None.", "summary": "Criminal law appeal."},
+        {"docket": "3", "keywords": "", "summary": "A Charter argument was raised."},
+        {"docket": "4", "keywords": "Contracts", "summary": ""},
+    ]), encoding="utf-8")  # docket 5 has no cached page and is skipped
+    rows = reclassified_rows(review, pages)
+    assert [r["result"] for r in rows] == ["caught", "MISSED", "FALSE ALARM", "ignored"]
+    assert [r["tier"] for r in rows] == ["core", "argued", "incidental", "none"]
+    assert [r["has_keywords"] for r in rows] == [1, 0, 0, 1]
+    s = score(rows)
+    assert (s["tp"], s["fn"], s["fp"], s["tn"]) == (1, 1, 1, 1)

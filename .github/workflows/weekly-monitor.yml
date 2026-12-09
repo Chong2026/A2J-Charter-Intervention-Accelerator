@@ -53,6 +53,9 @@ jobs:
           # "extra" (default): extra priority email for those sections, plus the usual one.
           # "only": email only those sections.
           ALERT_SECTIONS_MODE: ${{ vars.ALERT_SECTIONS_MODE }}
+          # Optional: subscribers, one per line: "email" or "email | s. 7, s. 15" (a secret,
+          # so the addresses stay private). Each gets their own email with the matching cases.
+          ALERT_SUBSCRIBERS: ${{ secrets.ALERT_SUBSCRIBERS }}
         run: python run_monitor.py
 
       - name: Commit updated database, if it changed
@@ -88,6 +91,9 @@ jobs:
           python-version: "3.12"
 
       - name: Build the site
+        env:
+          # Optional: link for the "Get email alerts" button (a sign-up form or a mailto: link).
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
         run: python build_site.py
 
       - uses: actions/configure-pages@v5
