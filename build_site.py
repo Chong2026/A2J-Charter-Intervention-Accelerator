@@ -3,6 +3,9 @@
 Writes these files to site/ (published by GitHub Pages):
   index.html    open Charter cases, their Charter issues and intervention deadlines
   tracker.html  every Charter appeal followed so far: stage, interveners, hearing, judgment, docket history
+  analysis.html past interveners and counsel, 2011-2025: links to the network map and the charts
+  network.html  the interactive network map (copied from visualizations/)
+  charts/       heatmap and dashboards (copied from visualizations/)
   style.css     shared styles
   calendar.ics  intervention deadlines, subscribable in Outlook / Google / Apple Calendar
   cases.json    the same data as open JSON
@@ -13,6 +16,7 @@ import argparse
 import html
 import json
 import re
+import shutil
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -120,6 +124,13 @@ SCHEDULED_HEARINGS_URL = "https://www.scc-csc.ca/cases-dossiers/hearings-audienc
 DOCKET_URL = "https://www.scc-csc.ca/cases-dossiers/search-recherche/{}/"
 
 REPO_URL = "https://github.com/Chong2026/A2J-Charter-Intervention-Accelerator"
+VIZ_DIR = Path(__file__).resolve().parent / "visualizations"   # built by scripts/build_visualizations.py
+VIZ_FILES = {                                                  # site path -> file in visualizations/
+    "network.html": "A2J_Counsel_NGO_Map.html",
+    "charts/heatmap.png": "A2J_NGO_All_Sections_Heatmap.png",
+    "charts/dashboard-interveners.png": "A2J_Dashboard_NGOs.png",
+    "charts/dashboard-counsel.png": "A2J_Dashboard_Counsel.png",
+}
 CLOSED_WINDOW_DAYS = 180
 PENDING_WINDOW_DAYS = 60
 CALENDAR_KINDS = ("intervention_motion", "intervener_factum")
@@ -527,7 +538,7 @@ def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
   <h1>Charter Appeal Tracker</h1>
   <p class="lede">Every Charter appeal the Monitor has followed since leave was granted: its stage, interveners,
     hearing and judgment, and the full list of proceedings from the SCC docket.</p>
-  <div class="actions"><a class="btn" href="index.html">Back to open cases</a><a class="btn" href="cases.json">Data (JSON)</a></div>
+  <div class="actions"><a class="btn" href="index.html">Back to open cases</a><a class="btn" href="analysis.html">Past interveners and counsel</a><a class="btn" href="cases.json">Data (JSON)</a></div>
   <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))} · each docket re-read about once a week until judgment</p>
 </div></header>
 <main class="wrap">{body}</main>
@@ -567,6 +578,7 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
     <div class="actions">
       <a class="btn primary" href="calendar.ics">Add deadlines to your calendar</a>
       <a class="btn" href="tracker.html">All Charter appeals</a>
+      <a class="btn" href="analysis.html">Past interveners and counsel</a>
       <a class="btn" href="cases.json">Data (JSON)</a>
       <a class="btn" href="{REPO_URL}">Source code</a>
     </div>
@@ -646,7 +658,59 @@ def build_site(db_path: str, out_dir: str, today: date | None = None, now: datet
     (out / "style.css").write_text(CSS, encoding="utf-8")
     (out / "tracker.html").write_text(build_tracker_html(cases, today, now), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    copy_visualizations(out)
     return {"open": len(open_), "pending": len(pending), "in_progress": len(in_progress), "closed": len(closed)}
+
+
+def build_analysis_html() -> str:
+    """analysis.html: who intervened in past SCC Charter cases and who acted for them (2011-2025)."""
+    charts = [
+        ("charts/heatmap.png", "Non-government interveners by Charter section",
+         "The 40 most active non-government interveners in SCC Charter cases, and how many of their cases "
+         "raised each Charter section."),
+        ("charts/dashboard-interveners.png", "Most active interveners, ten most litigated sections",
+         "Top non-government interveners in each of the ten Charter sections most often raised."),
+        ("charts/dashboard-counsel.png", "Counsel most often acting for interveners",
+         "Lawyers most often counsel of record for non-government interveners, same ten sections."),
+    ]
+    figs = "".join(
+        f'<section class="card"><h2>{_esc(t)}</h2><p class="lede">{_esc(d)}</p>'
+        f'<a href="{src}"><img src="{src}" alt="{_esc(t)}" style="width:100%;height:auto"></a></section>'
+        for src, t, d in charts)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past interveners and counsel, SCC Charter cases 2011-2025</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap">
+  <h1>Past interveners and counsel, SCC Charter cases 2011&ndash;2025</h1>
+  <p class="lede">Who intervened in the 258 Charter cases the Supreme Court of Canada decided from 2011 to 2025,
+    and which lawyers and Ottawa agents acted for them, read from the SCC Registry dockets. Use the network map
+    to find organisations that intervene on an issue and the counsel who represent them.</p>
+  <div class="actions">
+    <a class="btn primary" href="network.html">Open the network map</a>
+    <a class="btn" href="index.html">Open Charter cases</a>
+    <a class="btn" href="{REPO_URL}/tree/main/data/clean">Data (CSV)</a>
+  </div>
+</div></header>
+<main class="wrap">{figs}</main>
+</body></html>
+"""
+
+
+def copy_visualizations(out: Path, viz_dir: Path | None = None) -> int:
+    """Copy the network map and charts into the site, with analysis.html linking them. Skipped if missing."""
+    viz_dir = viz_dir or VIZ_DIR
+    if not (viz_dir / VIZ_FILES["network.html"]).exists():
+        return 0
+    n = 0
+    for dest, src in VIZ_FILES.items():
+        if (viz_dir / src).exists():
+            (out / dest).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(viz_dir / src, out / dest)
+            n += 1
+    (out / "analysis.html").write_text(build_analysis_html(), encoding="utf-8")
+    return n
 
 
 def main():

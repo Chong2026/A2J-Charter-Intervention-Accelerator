@@ -11,19 +11,29 @@ Osgoode Hall Law School, York University.
 
 Third-party intervention shapes Canadian constitutional law — yet the ecosystem
 of who intervenes, and who represents them, has never been systematically mapped.
-This project scrapes and analyzes 402 SCC Charter cases (2011–2025) to visualize
-the network of NGO intervenors and individual counsel, helping under-resourced
-legal clinics find pro bono constitutional lawyers and vice versa.
+This project reads the SCC Registry docket of every SCC decision from 2011 to 2025,
+identifies the 258 Charter cases among them (plus 55 other constitutional and
+Aboriginal law cases), and maps who intervened and who acted for them, helping
+under-resourced legal clinics find pro bono constitutional lawyers and vice versa.
 
 ## Current Tools
 
-**Analysis of past cases (v1.0)**
+**Analysis of past cases (v2.0, December 2026)**
 
-- **Interactive Network Map** — bipartite graph of NGO-counsel relationships
-  across 15 years of SCC Charter litigation (`visualizations/A2J_Counsel_NGO_Map.html`)
-- **Jurisprudential Heatmap** — NGO intervention frequency by Charter section
-- **Strategic Dashboards** — Top 10 NGOs and counsel across the 10 most
-  litigated Charter sections
+- **Interactive Network Map** — interveners and the counsel who acted for them
+  across 15 years of SCC Charter litigation (`visualizations/A2J_Counsel_NGO_Map.html`).
+  Switch between Charter cases and all constitutional cases, show or hide
+  government interveners and Ottawa agents, search a name, and click any node for
+  the list of cases behind it.
+- **Heatmap** — the 40 most active non-government interveners by Charter section
+  (`visualizations/A2J_NGO_All_Sections_Heatmap.png`)
+- **Dashboards** — top non-government interveners and their counsel in the ten
+  most litigated Charter sections (`visualizations/A2J_Dashboard_NGOs.png`,
+  `visualizations/A2J_Dashboard_Counsel.png`)
+
+All four are rebuilt from the cleaned dataset with
+`scripts/build_visualizations.py`, and published with the Monitor's site
+(`analysis.html` and `network.html`; `build_site.py` copies them in on every run).
 
 **Charter Intervention Monitor (in development)**
 
@@ -68,15 +78,20 @@ run_monitor.py   Monitor entry point: feed -> docket pages -> SQLite -> email
 scc_parse.py     parsing of SCC decision pages, dockets and scheduling letters
 alerts.py        alert email formatting and sending
 run_weekly.ps1   optional local runner for Windows
-scripts/         feed probes used during development
+scripts/         dataset rebuild (reclassify_scc, build_dataset), charts (build_visualizations), feed probes
 sql/             draft schema for the planned database migration
 docs/            data-source and licensing log, scheduling notes
 ```
 
 ## Data
 
-The core dataset covers 402 SCC Charter cases (2011–2025) scraped from official
-SCC dockets, validated at 96.67% accuracy against manual verification. See
+The cleaned dataset (`data/clean/`) has one table of cases, one of interveners and
+one of counsel and Ottawa agents, for all 872 SCC decisions of 2011–2025 read from
+the Registry dockets. The Charter cases were re-selected and hand-reviewed
+([docs/CHARTER_RECLASSIFICATION.md](docs/CHARTER_RECLASSIFICATION.md)); intervener
+names were merged and classified by type, including government and non-government
+([docs/CLEAN_DATASET.md](docs/CLEAN_DATASET.md)). The first version of the dataset
+(402 cases selected by keyword, 2026 course project) remains in `data/` for reference. See
 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) for each source and its terms of use.
 
 ## How to Run

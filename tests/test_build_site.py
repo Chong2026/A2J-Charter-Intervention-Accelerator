@@ -155,3 +155,23 @@ def test_materials_block():
     c["public_docs"]["factums"] = True
     assert "factums <strong>posted</strong>" in build_site._materials_block(c, date(2026, 12, 2))
     assert build_site._materials_block({"stage": None}, date(2026, 12, 2)) == ""
+
+
+def test_copy_visualizations(tmp_path):
+    viz = tmp_path / "viz"
+    viz.mkdir()
+    for name in build_site.VIZ_FILES.values():
+        (viz / name).write_bytes(b"x")
+    out = tmp_path / "site"
+    out.mkdir()
+    assert build_site.copy_visualizations(out, viz) == 4
+    assert (out / "network.html").exists() and (out / "charts" / "heatmap.png").exists()
+    page = (out / "analysis.html").read_text(encoding="utf-8")
+    assert 'href="network.html"' in page and 'src="charts/dashboard-counsel.png"' in page
+
+
+def test_copy_visualizations_skipped_without_map(tmp_path):
+    (tmp_path / "viz").mkdir()
+    (tmp_path / "site").mkdir()
+    assert build_site.copy_visualizations(tmp_path / "site", tmp_path / "viz") == 0
+    assert not (tmp_path / "site" / "analysis.html").exists()
