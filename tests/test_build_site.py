@@ -46,7 +46,7 @@ def test_build_site(tmp_path):
     counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
     assert counts == {"open": 2, "pending": 1, "in_progress": 0, "closed": 1}   # 40003 not Charter; 40004 too old
 
-    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    page = (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
     assert "His Majesty the King in right of Alberta v. Prabjot Singh Wirring</a>" in page   # date suffix removed
     assert "December 1, 2026" in page and "in 50 days" in page
     assert 'data-sections="s1 s15 s2"' in page and 'data-filter="s15"' in page
@@ -71,7 +71,7 @@ def test_case_moves_to_in_progress_after_motion_deadline(tmp_path):
     counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), nov30,
                                    datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc))
     assert counts["in_progress"] == 1 and counts["open"] == 1          # Sutherland in progress; Wirring still open
-    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    page = (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
     assert "In progress" in page
     assert "Next: Replies on intervention motions due" in page and "December 3, 2026" in page and "in 3 days" in page
     assert "Motions for leave to intervene closed November 16, 2026" in page
@@ -90,7 +90,7 @@ def test_html_is_escaped(tmp_path):
                "VALUES ('1', '<script>alert(1)</script> v. R', '2026-10-01', 1, '')")
     db.commit()
     build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
-    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    page = (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
     assert "<script>alert(1)</script>" not in page and "&lt;script&gt;" in page
 
 
@@ -99,7 +99,7 @@ def test_empty_database(tmp_path):
     db = sqlite3.connect(tmp_path / "m.sqlite"); run_monitor.ensure_schema(db); db.close()
     counts = build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
     assert counts == {"open": 0, "pending": 0, "in_progress": 0, "closed": 0}
-    assert "No Charter appeal is currently open" in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "No Charter appeal is currently open" in (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
 
 
 def test_tracker_page_and_progress(tmp_path):
@@ -115,7 +115,7 @@ def test_tracker_page_and_progress(tmp_path):
     db.commit()
     build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), date(2026, 11, 30),
                           datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc))
-    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    page = (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
     assert "Intervention motions closed" in page
     assert "Interveners and counsel — 3 pending: Attorney General of Ontario; Criminal Lawyers&#x27; Association (Ontario)" in page
     assert 'href="https://www.scc-csc.ca/cases-dossiers/search-recherche/41818/" title="Open the SCC docket">SCC No. 41818' in page
@@ -180,9 +180,66 @@ def test_copy_visualizations_skipped_without_map(tmp_path):
 def test_subscribe_button_and_agents_page(tmp_path, monkeypatch):
     make_db(tmp_path / "m.sqlite")
     build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "a"), TODAY, NOW)
-    assert "Get email alerts" not in (tmp_path / "a" / "index.html").read_text(encoding="utf-8")
+    assert "Get email alerts" not in (tmp_path / "a" / "monitor.html").read_text(encoding="utf-8")
     monkeypatch.setenv("SUBSCRIBE_URL", "https://forms.example.org/charter-alerts")
     build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "b"), TODAY, NOW)
-    page = (tmp_path / "b" / "index.html").read_text(encoding="utf-8")
+    page = (tmp_path / "b" / "monitor.html").read_text(encoding="utf-8")
     assert 'href="https://forms.example.org/charter-alerts">Get email alerts</a>' in page
     assert (tmp_path / "b" / "agents.html").exists() and 'href="agents.html"' in page
+
+
+def test_home_page_and_navigation(tmp_path):
+    make_db(tmp_path / "m.sqlite")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
+    home = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "<h1>SCC Charter Intervention Accelerator</h1>" in home
+    # open cases listed on the home page, each linking to its card in the Monitor
+    assert 'href="monitor.html#case-42224"' in home and "Motion due December 1, 2026" in home
+    assert 'href="monitor.html#case-40002"' in home and "deadline not yet set" in home
+    assert "Ancient v. Case" not in home
+    monitor = (tmp_path / "site" / "monitor.html").read_text(encoding="utf-8")
+    assert 'id="case-42224"' in monitor
+    # one navigation bar on every page; the current page is marked, not drawn as a button
+    for page, current in [("index.html", "index.html"), ("monitor.html", "monitor.html"),
+                          ("tracker.html", "tracker.html"), ("agents.html", "agents.html")]:
+        html = (tmp_path / "site" / page).read_text(encoding="utf-8")
+        assert html.count('class="site-nav"') == 1
+        nav = html[html.index('class="site-nav"'):html.index("</nav>")]
+        assert nav.count('aria-current="page"') == 1 and f'href="{current}" aria-current="page"' in nav
+    assert 'class="btn primary" href="network.html"' not in monitor
+
+
+def test_network_map_gets_navigation():
+    page = ("<html><head><style>main { height:calc(100vh - 175px); }</style></head><body>\n<p class=\"sub\">Source."
+            ' <a href="https://x.io/analysis.html">Charts</a> · <a href="https://x.io/">Open Charter cases (Monitor)</a>'
+            "</p><main></main></body></html>")
+    out = build_site.add_nav_to_network(page)
+    assert "Open Charter cases (Monitor)" not in out and "Source.</p>" in out
+    assert 'href="network.html" aria-current="page"' in out and "calc(100vh - 220px)" in out
+    assert build_site.add_nav_to_network(out) == out          # not added twice
+    assert build_site.add_nav_to_network("x") == "x"          # not an HTML page: left alone
+
+
+def test_updates_page(tmp_path):
+    make_db(tmp_path / "m.sqlite")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
+    page = (tmp_path / "site" / "updates.html").read_text(encoding="utf-8")
+    assert 'href="updates.html" aria-current="page"' in page
+    assert 'id="featured"' in page and "https://www.scc-csc.ca/parties/arf-lrf/notices-avis/26-11/" in page
+    assert "Not stated in the Notice" in page and 'data-kind="news"' in page
+    home = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert 'href="updates.html#featured"' in home
+
+
+def test_updates_helpers(tmp_path):
+    assert build_site._month_or_date("2021-11") == "November 2021"
+    assert build_site._month_or_date("2026-11-19") == "November 19, 2026"
+    f = tmp_path / "u.json"
+    f.write_text('{"updates": [{"date": "2017-03", "title": "a"}, {"date": "2026-11-19", "title": "b"}]}',
+                 encoding="utf-8")
+    assert [u["title"] for u in build_site.load_updates(f)] == ["b", "a"]
+    assert build_site.load_updates(tmp_path / "missing.json") == []
+    csvf = tmp_path / "o.csv"
+    csvf.write_text("period,type_group,status,minutes\n2022-2025,Non-government,oral,5\n"
+                    "2022-2025,Non-government,written_only,0\n2022-2025,Attorney General,oral,10\n", encoding="utf-8")
+    assert build_site.oral_baseline(csvf) == {"ngo_filings": 2, "ngo_oral_pct": 50, "ngo_five_pct": 100, "ag_ten_pct": 100}

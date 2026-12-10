@@ -1,11 +1,15 @@
-"""Build the public Monitor website from data/monitor.sqlite.
+"""Build the public website of the SCC Charter Intervention Accelerator from data/monitor.sqlite.
 
-Writes these files to site/ (published by GitHub Pages):
-  index.html    open Charter cases, their Charter issues and intervention deadlines
+Writes these files to site/ (published by GitHub Pages). Every page carries the same top
+navigation (nav_html), with the current page marked:
+  index.html    home: what is open for intervention now, and the tools
+  monitor.html  the Monitor: open Charter cases, their Charter issues and intervention deadlines
   tracker.html  every Charter appeal followed so far: stage, interveners, hearing, judgment, docket history
   agents.html   Ottawa agents who have acted for non-government interveners in Charter cases (Stage 2)
+  updates.html  Rules & news: the SCC's notices on interventions (summarised), news, research, and the
+                Notices to the Profession list read daily by the Monitor (data/intervention_updates.json)
   analysis.html past interveners and counsel, 2011-2025: links to the network map and the charts
-  network.html  the interactive network map (copied from visualizations/)
+  network.html  the interactive network map (copied from visualizations/, navigation added)
   charts/       heatmap and dashboards (copied from visualizations/)
   style.css     shared styles
   calendar.ics  intervention deadlines, subscribable in Outlook / Google / Apple Calendar
@@ -24,9 +28,47 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import agent_matching
+import csv
+from scc_notices import NOTICES_URL, load_notices
 from alerts import KIND_LABELS
 from charter_tags import LABELS
 from scc_tracker import STAGE_LABELS, parse_filings
+
+SITE_NAME = "SCC Charter Intervention Accelerator"
+NAV = [  # (page, label): the same top navigation on every page
+    ("monitor.html", "Monitor"),
+    ("tracker.html", "Appeal tracker"),
+    ("agents.html", "Ottawa agents"),
+    ("updates.html", "Rules & news"),
+    ("network.html", "Network map"),
+    ("analysis.html", "Charts"),
+]
+NAV_CSS = """
+.site-nav { background: var(--surface); border-bottom: 1px solid var(--line);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.site-nav .nav-wrap { max-width: 860px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 6px 16px; }
+.site-nav .brand { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 16px;
+  color: var(--text); text-decoration: none; margin-right: auto; }
+.site-nav .links { display: flex; flex-wrap: wrap; gap: 2px 13px; }
+.site-nav .links a { color: var(--muted); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-nav .links a:hover { color: var(--text); }
+.site-nav .links a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+"""
+# The network map is a stand-alone page with its own styles: give the navigation its own colours there.
+NAV_CSS_STANDALONE = (".site-nav { --surface: #ffffff; --line: #e3e0d8; --text: #1d1f24; --muted: #5d6270; "
+                      "--accent: #1f5c7a; }" + NAV_CSS +
+                      ".site-nav .nav-wrap { max-width: none; padding: 10px 20px; }\n")  # the map is full width
+
+
+def nav_html(current: str) -> str:
+    """Top navigation; the current page is marked with aria-current (underlined), not as a button."""
+    cur = lambda href: ' aria-current="page"' if href == current else ""  # noqa: E731
+    links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in NAV)
+    return (f'<nav class="site-nav" aria-label="Site"><div class="nav-wrap">'
+            f'<a class="brand" href="index.html"{cur("index.html")}>{SITE_NAME}</a>'
+            f'<div class="links">{links}</div></div></nav>')
+
 
 CSS = """:root {
   --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f24; --muted: #5d6270; --line: #e3e0d8;
@@ -123,7 +165,46 @@ table.agents-table td:first-child { font-weight: 600; color: var(--text); }
 table.agents-table td.n, table.agents-table th.n { text-align: right; padding-right: 18px; white-space: nowrap;
   font-variant-numeric: tabular-nums; }
 .wide { max-width: 1240px; }
-"""
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.tool { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; text-decoration: none; color: var(--text); }
+.tool:hover { border-color: var(--accent); }
+.tool h3 { margin: 0 0 4px; font-size: 17px; color: var(--accent); }
+.tool p { margin: 0; color: var(--muted); font-size: 14px; }
+.tool .stat { display: block; margin-top: 10px; font-size: 13px; color: var(--text); font-weight: 600; }
+.tool-group { font-size: 13px; color: var(--muted); margin: 22px 0 8px; }
+.open-mini { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; }
+.open-mini li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 18px;
+  border-bottom: 1px solid var(--line); }
+.open-mini li:last-child { border-bottom: 0; }
+.open-mini a { color: var(--text); font-weight: 600; text-decoration: none; }
+.open-mini a:hover { text-decoration: underline; }
+.open-mini .due { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.open-mini .due.soon { color: var(--soon); font-weight: 600; }
+.more { margin: 10px 0 0; font-size: 14px; }
+.callout { margin: 18px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft);
+  border-radius: 0 6px 6px 0; font-size: 14px; }
+.callout a { font-weight: 600; }
+.featured { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.featured h3 { font-size: 20px; line-height: 1.3; margin: 4px 0 8px; }
+.featured ul { padding-left: 20px; margin: 12px 0; }
+.featured li { margin: 0 0 8px; }
+.kicker { font-size: 13px; color: var(--muted); }
+.kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 7px; border-radius: 4px;
+  background: var(--chip); color: var(--muted); margin-right: 6px; }
+.kind-court { background: var(--accent-soft); color: var(--text); }
+.box { background: var(--chip); border-radius: 8px; padding: 12px 14px; margin: 12px 0 0; font-size: 14px; }
+.box p { margin: 0 0 6px; }
+.updates-list { list-style: none; padding: 0; margin: 0; }
+.updates-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.updates-list li:last-child { border-bottom: 0; }
+.updates-list a.title { font-weight: 600; color: var(--text); text-decoration: none; }
+.updates-list a.title:hover { text-decoration: underline; }
+.updates-list p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+table.notices td { font-size: 14px; }
+""" + NAV_CSS
 
 RECORDS_REQUEST_URL = "https://www.scc-csc.ca/cases-dossiers/records-documents/request-demande/"
 # CanLII URL pieces per court in a neutral citation: court code -> (language, jurisdiction path)
@@ -137,6 +218,11 @@ SCHEDULED_HEARINGS_URL = "https://www.scc-csc.ca/cases-dossiers/hearings-audienc
 DOCKET_URL = "https://www.scc-csc.ca/cases-dossiers/search-recherche/{}/"
 
 REPO_URL = "https://github.com/Chong2026/A2J-Charter-Intervention-Accelerator"
+UPDATES_JSON = Path(__file__).resolve().parent / "data" / "intervention_updates.json"   # edited by hand
+ORAL_CSV = Path(__file__).resolve().parent / "data" / "clean" / "oral_argument.csv"     # scripts/build_oral_argument.py
+PILOT_START = "2027-04-12"   # SCC pilot on intervener oral argument: hearings on or after this date
+UPDATE_KINDS = [("court", "Court notices"), ("news", "News & commentary"), ("research", "Research"),
+                ("project", "This project")]
 VIZ_DIR = Path(__file__).resolve().parent / "visualizations"   # built by scripts/build_visualizations.py
 VIZ_FILES = {                                                  # site path -> file in visualizations/
     "network.html": "A2J_Counsel_NGO_Map.html",
@@ -360,7 +446,7 @@ def _card(c: dict, today: date, state: str) -> str:
             f"Leave granted {_esc(_nice_date(c['leave_granted']))}" if c["leave_granted"] else "",
             _lower_court_link(c)]
     return f"""
-    <article class="case" data-sections="{_section_keys(c['charter_issues'])}">
+    <article class="case" id="case-{_esc(c['case_no'])}" data-sections="{_section_keys(c['charter_issues'])}">
       <h3><a href="{_esc(c['docket_url'])}">{_esc(c['title'])}</a></h3>
       <p class="meta">{' · '.join(x for x in meta if x)}</p>
       <div class="issues">{_issue_chips(c['charter_issues'])}</div>
@@ -414,16 +500,15 @@ def build_agents_html(rows: list[dict], now: datetime) -> str:
             f'<td>{_esc(top)}</td><td>{_esc("; ".join(r["interveners"]))}</td></tr>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ottawa agents in SCC Charter cases, 2011-2025</title>
+<title>Ottawa agents · {SITE_NAME}</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
+{nav_html("agents.html")}
 <header><div class="wrap">
   <h1>Ottawa agents in SCC Charter cases</h1>
   <p class="lede">Every party before the Supreme Court of Canada needs an Ottawa agent. These lawyers acted as
     agent for non-government interveners in Charter cases decided from 2011 to 2025, according to the SCC dockets.
     Pick a section to rank them by experience in it.</p>
-  <div class="actions"><a class="btn" href="index.html">Open Charter cases</a><a class="btn" href="network.html">Network map</a>
-    <a class="btn" href="analysis.html">Charts</a></div>
   <p class="updated">{len(rows)} agents · whether an agent acted pro bono is not recorded on the docket; contact details
     are on each SCC docket. Not an endorsement.</p>
 </div></header>
@@ -627,14 +712,15 @@ def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
     body = "".join(rows_html) or '<p class="empty">No Charter appeals tracked yet.</p>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charter Appeal Tracker</title>
+<title>Appeal tracker · {SITE_NAME}</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
+{nav_html("tracker.html")}
 <header><div class="wrap">
   <h1>Charter Appeal Tracker</h1>
   <p class="lede">Every Charter appeal the Monitor has followed since leave was granted: its stage, interveners,
     hearing and judgment, and the full list of proceedings from the SCC docket.</p>
-  <div class="actions"><a class="btn" href="index.html">Back to open cases</a><a class="btn" href="analysis.html">Past interveners and counsel</a><a class="btn" href="cases.json">Data (JSON)</a></div>
+  <div class="actions"><a class="btn" href="cases.json">Data (JSON)</a></div>
   <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))} · each docket re-read about once a week until judgment</p>
 </div></header>
 <main class="wrap">{body}</main>
@@ -642,7 +728,246 @@ def build_tracker_html(cases: list[dict], today: date, now: datetime) -> str:
 """
 
 
+def _month_or_date(s: str) -> str:
+    """'2026-11-19' -> 'November 19, 2026'; '2021-11' -> 'November 2021'."""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s or ""):
+        return _nice_date(s)
+    if re.fullmatch(r"\d{4}-\d{2}", s or ""):
+        d = date.fromisoformat(s + "-01")
+        return f"{d:%B} {d.year}"
+    return s or ""
+
+
+def load_updates(path: Path | None = None) -> list[dict]:
+    """Entries of data/intervention_updates.json, newest first ([] if the file is missing)."""
+    path = path or UPDATES_JSON
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8")).get("updates", [])
+    return sorted(rows, key=lambda u: u.get("date", ""), reverse=True)
+
+
+def oral_baseline(path: Path | None = None) -> dict | None:
+    """Headline figures of the oral-argument baseline (hearings 2022-2025), or None if not built."""
+    path = path or ORAL_CSV
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r.get("period") == "2022-2025"]
+    ngo = [r for r in rows if r["type_group"] == "Non-government"]
+    ngo_oral = [r for r in ngo if r["status"] == "oral"]
+    ag_oral = [r for r in rows if r["type_group"] == "Attorney General" and r["status"] == "oral"]
+    if not ngo or not ngo_oral:
+        return None
+    pct = lambda n, d: round(100 * n / d) if d else 0  # noqa: E731
+    return {"ngo_filings": len(ngo), "ngo_oral_pct": pct(len(ngo_oral), len(ngo)),
+            "ngo_five_pct": pct(sum(r["minutes"] == "5" for r in ngo_oral), len(ngo_oral)),
+            "ag_ten_pct": pct(sum(r["minutes"] == "10" for r in ag_oral), len(ag_oral))}
+
+
+def build_updates_html(updates: list[dict], notices: list[dict], baseline: dict | None,
+                       cases: list[dict], now: datetime) -> str:
+    """updates.html: rules and news on interventions."""
+    featured = next((u for u in updates if u.get("featured")), None)
+    feat_html = ""
+    if featured:
+        points = "".join(f"<li>{_esc(p)}</li>" for p in featured.get("points", []))
+        links = f'<a href="{_esc(featured["url"])}">Read the Notice ↗</a>'
+        if featured.get("url_fr"):
+            links += f' · <a href="{_esc(featured["url_fr"])}" lang="fr">Version française ↗</a>'
+        base = ""
+        if baseline:
+            base = (f'<div class="box"><p><strong>Before the pilot.</strong> In the Charter appeals heard in 2022&ndash;2025, '
+                    f'{baseline["ngo_oral_pct"]}% of non-government interveners were allowed to argue orally, and '
+                    f'{baseline["ngo_five_pct"]}% of those had five minutes; {baseline["ag_ten_pct"]}% of Attorneys General '
+                    f'who argued had ten minutes.</p><p><a href="{REPO_URL}/blob/main/docs/ORAL_ARGUMENT.md">Method and '
+                    f'data</a> &middot; from the orders on the SCC dockets.</p></div>')
+        pilot = sorted((c for c in cases if (c.get("hearing_date") or "") >= PILOT_START),
+                       key=lambda c: c["hearing_date"])
+        if pilot:
+            lis = "".join(f'<li><a href="monitor.html#case-{_esc(c["case_no"])}">{_esc(c["title"])}</a> '
+                          f'&middot; hearing {_esc(_nice_date(c["hearing_date"]))}</li>' for c in pilot)
+            pilot_html = f'<p><strong>Followed appeals heard under the pilot</strong></p><ul>{lis}</ul>'
+        else:
+            pilot_html = ('<p><strong>Followed appeals heard under the pilot.</strong> None of the Charter appeals '
+                          'followed by the <a href="monitor.html">Monitor</a> has a hearing date on or after April 12, '
+                          '2027 yet; they will be listed here when the Court sets one.</p>')
+        feat_html = f"""
+  <article class="featured" id="featured">
+    <p class="kicker"><span class="kind kind-court">Court notice</span>{_esc(_month_or_date(featured["date"]))} &middot; {_esc(featured["source"])}</p>
+    <h3>{_esc(featured["title"])}</h3>
+    <p>{_esc(featured["summary"])}</p>
+    <ul>{points}</ul>
+    <p class="note">Summary by this project, not by the Court. {links}</p>
+    {base}
+    <div class="box">{pilot_html}</div>
+  </article>"""
+
+    labels = dict(UPDATE_KINDS)
+    items = []
+    for u in updates:
+        k = u.get("kind", "news")
+        items.append(
+            f'<li data-kind="{_esc(k)}"><p class="kicker" style="margin:0 0 4px"><span class="kind kind-{_esc(k)}">'
+            f'{_esc(labels.get(k, k))}</span>{_esc(_month_or_date(u.get("date", "")))} &middot; {_esc(u.get("source", ""))}</p>'
+            f'<a class="title" href="{_esc(u["url"])}">{_esc(u["title"])}</a><p>{_esc(u.get("summary", ""))}</p></li>')
+    present = [k for k, _ in UPDATE_KINDS if any(u.get("kind") == k for u in updates)]
+    filters = "".join(f'<button type="button" data-filter="{k}">{_esc(labels[k])}</button>' for k in present)
+
+    if notices:
+        rows = "".join(f'<tr><td>{_esc(_month_or_date(n["month"]))}</td><td><a href="{_esc(n["url"])}">{_esc(n["title"])}</a></td></tr>'
+                       for n in notices[:12])
+        notices_html = (f'<table class="notices"><tbody>{rows}</tbody></table>'
+                        f'<p class="note">Read from the <a href="{NOTICES_URL}">SCC\'s list</a> on every Monitor run. A new '
+                        f'notice is emailed to the maintainer and, if it concerns interventions, summarised above.</p>')
+    else:
+        notices_html = (f'<p class="note">The Monitor reads the <a href="{NOTICES_URL}">SCC\'s list of Notices to the '
+                        f'Profession</a> on every run; it will be shown here after the next run.</p>')
+
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules &amp; news · {SITE_NAME}</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+{nav_html("updates.html")}
+<header><div class="wrap">
+  <h1>Rules &amp; news on interventions</h1>
+  <p class="lede">Changes to how the Supreme Court of Canada handles interventions, from the Court's own notices, with
+    news and research worth knowing. Summaries are written by this project: always read the original.</p>
+  <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))}</p>
+</div></header>
+<main class="wrap">
+  {feat_html}
+  <h2>All updates</h2>
+  {f'<div class="filters" role="group" aria-label="Filter by type"><button type="button" data-filter="" aria-pressed="true">All</button>{filters}</div>' if len(present) > 1 else ''}
+  <ul class="updates-list" id="updates">{"".join(items) or '<li class="empty">Nothing yet.</li>'}</ul>
+  <h2>SCC Notices to the Profession</h2>
+  {notices_html}
+</main>
+<footer><div class="wrap">
+  <p>Know of a ruling, news report or study on interventions that belongs here?
+    <a href="{REPO_URL}/issues">Suggest it on GitHub</a>. Entries live in <code>data/intervention_updates.json</code>.</p>
+  {FOOTER_ABOUT}
+</div></footer>
+<script>
+(function () {{
+  var buttons = document.querySelectorAll('.filters button');
+  buttons.forEach(function (b) {{
+    b.addEventListener('click', function () {{
+      var key = b.getAttribute('data-filter');
+      buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
+      document.querySelectorAll('#updates li[data-kind]').forEach(function (li) {{
+        li.hidden = key && li.getAttribute('data-kind') !== key;
+      }});
+    }});
+  }});
+}})();
+</script>
+</body></html>
+"""
+
+
+FOOTER_ABOUT = (f'<p>Part of the <a href="{REPO_URL}">A2J Charter Intervention Accelerator</a>, funded through the '
+                'Innovation Fellowship of the Access to Algorithmic Justice (A2AJ) Project at Osgoode Hall Law School, '
+                'York University, with support from the Law Foundation of Ontario. Code under the MIT Licence.</p>')
+
+
+def _subscribe_button() -> str:
+    # SUBSCRIBE_URL (a repository variable): sign-up form or mailto: link for email alerts
+    sub_url = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    return f'<a class="btn primary" href="{_esc(sub_url)}">Get email alerts</a>' if sub_url else ""
+
+
+def build_home_html(cases: list[dict], n_agents: int, today: date, now: datetime,
+                    featured: dict | None = None) -> str:
+    """index.html: what is open for intervention now, and a map of the tools."""
+    open_, pending, in_progress, _ = split_cases(cases, today)
+    items = []
+    for c in open_:
+        m = c["intervention_motion_deadline"]
+        soon = " soon" if (date.fromisoformat(m) - today).days <= 30 else ""
+        items.append(f'<li><a href="monitor.html#case-{_esc(c["case_no"])}">{_esc(c["title"])}</a>'
+                     f'<span class="due{soon}" data-due="{_esc(m)}">Motion due {_esc(_nice_date(m))} · '
+                     f'<span class="deadline-left">{_when(m, today)}</span></span></li>')
+    for c in pending:
+        items.append(f'<li><a href="monitor.html#case-{_esc(c["case_no"])}">{_esc(c["title"])}</a>'
+                     f'<span class="due">Leave granted; deadline not yet set</span></li>')
+    open_html = (f'<ul class="open-mini">{"".join(items)}</ul>' if items else
+                 '<p class="empty">No Charter appeal is open for intervention motions right now.</p>')
+    subscribe = _subscribe_button()
+    n_open = len(open_) + len(pending)
+    callout = (f'<p class="callout">{_esc(_month_or_date(featured["date"]))}: {_esc(featured["title"])}. '
+               f'<a href="updates.html#featured">What changes &rarr;</a></p>' if featured else "")
+
+    def tool(href, title, text, stat):
+        return (f'<a class="tool" href="{href}"><h3>{title}</h3><p>{text}</p>'
+                f'<span class="stat">{stat}</span></a>')
+
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{SITE_NAME}</title>
+<meta name="description" content="Tools for finding and preparing Charter interventions at the Supreme Court of Canada.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+{nav_html("index.html")}
+<header><div class="wrap">
+  <h1>{SITE_NAME}</h1>
+  <p class="lede">Free tools for legal clinics, community organisations and pro bono counsel who want to bring a
+    perspective to a Charter appeal at the Supreme Court of Canada: find the appeals in time, meet the deadlines,
+    and see who has intervened before and who acted for them.</p>
+  <div class="actions">{subscribe}<a class="btn{'' if subscribe else ' primary'}" href="monitor.html">Open Charter appeals</a>
+    <a class="btn" href="calendar.ics">Add deadlines to your calendar</a></div>
+  {callout}
+  <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))}</p>
+</div></header>
+<main class="wrap">
+  <h2>Open for intervention now</h2>
+  {open_html}
+  <p class="more"><a href="monitor.html">All open cases, schedules and suggested Ottawa agents in the Monitor &rarr;</a></p>
+
+  <h2>Tools</h2>
+  <p class="tool-group">Current appeals</p>
+  <div class="tools">
+    {tool("monitor.html", "Monitor", "Charter appeals the SCC has agreed to hear, with the deadline to seek leave to intervene. Checked daily; email alerts by Charter section.", f"{n_open} open now")}
+    {tool("tracker.html", "Appeal tracker", "Every Charter appeal followed since leave was granted: stage, interveners, hearing, judgment and docket history.", f"{len(cases)} appeals followed")}
+    {tool("agents.html", "Ottawa agents", "Agents who acted for non-government interveners in Charter cases, ranked by experience in each section.", f"{n_agents} agents")}
+  </div>
+  <p class="tool-group">Rules and practice</p>
+  <div class="tools">
+    {tool("updates.html", "Rules &amp; news", "The Court's notices on interventions in plain language, with news and research. New SCC notices are checked daily.", "Oral-argument pilot from April 12, 2027" if featured else "Notices, news and research")}
+  </div>
+  <p class="tool-group">Past cases, 2011&ndash;2025</p>
+  <div class="tools">
+    {tool("network.html", "Network map", "Who intervened in which Charter cases, with whom, and which counsel and agents acted for them. Search any name.", "258 Charter cases")}
+    {tool("analysis.html", "Charts", "The most active non-government interveners and counsel, by Charter section.", "Heatmap and dashboards")}
+  </div>
+</main>
+<footer><div class="wrap">
+  <p><strong>Always verify.</strong> A research tool, not legal advice. Confirm every date on the SCC docket and in
+    the Rules of the Supreme Court of Canada. Case information is reproduced from the dockets on the
+    <a href="https://www.scc-csc.ca/">Supreme Court of Canada website</a>; not an official version, and not
+    affiliated with or endorsed by the Court.</p>
+  {FOOTER_ABOUT}
+  <p><a href="{REPO_URL}">Source code and data</a></p>
+</div></footer>
+<script>
+(function () {{
+  var parts = new Intl.DateTimeFormat('en-CA', {{ timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }}).format(new Date());
+  var today = Date.parse(parts + 'T00:00:00Z');
+  document.querySelectorAll('[data-due]').forEach(function (el) {{
+    var days = Math.round((Date.parse(el.getAttribute('data-due') + 'T00:00:00Z') - today) / 86400000);
+    var out = el.querySelector('.deadline-left');
+    if (out) out.textContent = days === 0 ? 'today' : days > 0 ? 'in ' + days + ' day' + (days === 1 ? '' : 's')
+                                          : (-days) + ' day' + (days === -1 ? '' : 's') + ' ago';
+  }});
+}})();
+</script>
+</body></html>
+"""
+
+
 def build_html(cases: list[dict], today: date, now: datetime) -> str:
+    """monitor.html: the Monitor (open Charter cases and their intervention deadlines)."""
     open_, pending, in_progress, closed = split_cases(cases, today)
     shown = open_ + pending
     sections = sorted({k for c in shown for k in _section_keys(c["charter_issues"]).split()},
@@ -654,33 +979,28 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
     progress_html = "".join(_card(c, today, "in_progress") for c in in_progress)
     closed_html = "".join(_card(c, today, "closed") for c in closed)
     updated = _nice_date(now.date().isoformat())
-    # SUBSCRIBE_URL (a repository variable): sign-up form or mailto: link for email alerts
-    sub_url = (os.environ.get("SUBSCRIBE_URL") or "").strip()
-    subscribe = f'<a class="btn primary" href="{_esc(sub_url)}">Get email alerts</a>' if sub_url else ""
+    subscribe = _subscribe_button()
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SCC Charter Intervention Monitor</title>
+<title>Monitor · {SITE_NAME}</title>
 <meta name="description" content="Supreme Court of Canada Charter appeals open for intervention, with deadlines.">
 <style>
 {CSS}</style>
 </head>
 <body>
+{nav_html("monitor.html")}
 <header>
   <div class="wrap">
-    <h1>SCC Charter Intervention Monitor</h1>
+    <h1>Charter Intervention Monitor</h1>
     <p class="lede">Charter appeals the Supreme Court of Canada has agreed to hear, with the deadline to
       seek leave to intervene. Built for legal clinics and pro bono counsel deciding whether to bring
       a community's perspective to the Court.</p>
     <div class="actions">
       {subscribe}<a class="btn{'' if subscribe else ' primary'}" href="calendar.ics">Add deadlines to your calendar</a>
-      <a class="btn" href="tracker.html">All Charter appeals</a>
-      <a class="btn" href="analysis.html">Past interveners and counsel</a>
-      <a class="btn" href="agents.html">Ottawa agents</a>
       <a class="btn" href="cases.json">Data (JSON)</a>
-      <a class="btn" href="{REPO_URL}">Source code</a>
     </div>
     <p class="updated">Updated {_esc(updated)} · checked daily against the SCC's leave decisions</p>
   </div>
@@ -706,9 +1026,7 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
     <p><strong>Source.</strong> Case information is reproduced from the dockets on the
       <a href="https://www.scc-csc.ca/">Supreme Court of Canada website</a>; each case links to its docket.
       This is not an official version and is not affiliated with or endorsed by the Court.</p>
-    <p>Part of the <a href="{REPO_URL}">A2J Charter Intervention Accelerator</a>, funded through the Innovation
-      Fellowship of the Access to Algorithmic Justice (A2AJ) Project at Osgoode Hall Law School, York University,
-      with support from the Law Foundation of Ontario. Code under the MIT Licence.</p>
+    {FOOTER_ABOUT}
   </div>
 </footer>
 <script>
@@ -757,9 +1075,15 @@ def build_site(db_path: str, out_dir: str, today: date | None = None, now: datet
         c["agent_suggestions"] = agent_matching.suggest_agents(agents, c["charter_issues"])
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    directory = agent_matching.directory(agents) if agents else []
     if agents:
-        (out / "agents.html").write_text(build_agents_html(agent_matching.directory(agents), now), encoding="utf-8")
-    (out / "index.html").write_text(build_html(cases, today, now), encoding="utf-8")
+        (out / "agents.html").write_text(build_agents_html(directory, now), encoding="utf-8")
+    updates = load_updates()
+    featured = next((u for u in updates if u.get("featured")), None)
+    (out / "index.html").write_text(build_home_html(cases, len(directory), today, now, featured), encoding="utf-8")
+    (out / "updates.html").write_text(build_updates_html(updates, load_notices(db), oral_baseline(), cases, now),
+                                      encoding="utf-8")
+    (out / "monitor.html").write_text(build_html(cases, today, now), encoding="utf-8")
     (out / "calendar.ics").write_text(build_ics(open_ + pending + in_progress, now), encoding="utf-8", newline="")
     (out / "cases.json").write_text(json.dumps({
         "generated": now.isoformat(timespec="seconds"), "source": REPO_URL,
@@ -790,24 +1114,33 @@ def build_analysis_html() -> str:
         for src, t, d in charts)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Past interveners and counsel, SCC Charter cases 2011-2025</title>
+<title>Charts · {SITE_NAME}</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
+{nav_html("analysis.html")}
 <header><div class="wrap">
-  <h1>Past interveners and counsel, SCC Charter cases 2011&ndash;2025</h1>
-  <p class="lede">Who intervened in the 258 Charter cases the Supreme Court of Canada decided from 2011 to 2025,
-    and which lawyers and Ottawa agents acted for them, read from the SCC Registry dockets. Use the network map
-    to find organisations that intervene on an issue and the counsel who represent them.</p>
-  <div class="actions">
-    <a class="btn primary" href="network.html">Open the network map</a>
-    <a class="btn" href="index.html">Open Charter cases</a>
-    <a class="btn" href="agents.html">Ottawa agents</a>
-    <a class="btn" href="{REPO_URL}/tree/main/data/clean">Data (CSV)</a>
-  </div>
+  <h1>Charts: past interveners and counsel, 2011&ndash;2025</h1>
+  <p class="lede">The most active non-government interveners in the 258 Charter cases the Supreme Court of Canada
+    decided from 2011 to 2025, and the counsel who acted for them, read from the SCC Registry dockets. To look up a
+    particular organisation or lawyer, use the <a href="network.html">network map</a>.</p>
+  <div class="actions"><a class="btn" href="{REPO_URL}/tree/main/data/clean">Data (CSV)</a></div>
 </div></header>
 <main class="wrap">{figs}</main>
 </body></html>
 """
+
+
+def add_nav_to_network(page: str) -> str:
+    """Put the site navigation at the top of the stand-alone network map page."""
+    if "<body>" not in page or 'class="site-nav"' in page:
+        return page
+    page = page.replace("</head>", f"<style>{NAV_CSS_STANDALONE}</style>\n</head>", 1)
+    page = page.replace("<body>", "<body>\n" + nav_html("network.html"), 1)
+    # the map's own links to the charts and the Monitor are now in the navigation
+    page = re.sub(r'\s*<a href="[^"]*analysis\.html">Charts</a> · <a href="[^"]*">Open Charter cases \(Monitor\)</a>',
+                  "", page)
+    # the map fills the window below its header: leave room for the navigation bar
+    return page.replace("calc(100vh - 175px)", "calc(100vh - 220px)")
 
 
 def copy_visualizations(out: Path, viz_dir: Path | None = None) -> int:
@@ -819,7 +1152,11 @@ def copy_visualizations(out: Path, viz_dir: Path | None = None) -> int:
     for dest, src in VIZ_FILES.items():
         if (viz_dir / src).exists():
             (out / dest).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(viz_dir / src, out / dest)
+            if dest == "network.html":
+                (out / dest).write_text(add_nav_to_network((viz_dir / src).read_text(encoding="utf-8")),
+                                        encoding="utf-8")
+            else:
+                shutil.copyfile(viz_dir / src, out / dest)
             n += 1
     (out / "analysis.html").write_text(build_analysis_html(), encoding="utf-8")
     return n

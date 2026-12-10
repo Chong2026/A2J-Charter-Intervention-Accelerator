@@ -83,7 +83,7 @@ def subscriber_footer(sections: list[str]) -> str:
         "",
         f"You are receiving this because you asked for alerts from the SCC Charter Intervention Monitor ({which}).",
         "To change your sections or stop these emails, reply to this message.",
-        f"Open cases, deadlines and Ottawa agents: {SITE_URL}",
+        f"Open cases, deadlines and Ottawa agents: {SITE_URL}monitor.html",
     ]))
 
 

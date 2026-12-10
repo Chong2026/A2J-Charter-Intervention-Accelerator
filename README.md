@@ -18,6 +18,18 @@ under-resourced legal clinics find pro bono constitutional lawyers and vice vers
 
 ## Current Tools
 
+The public site, [SCC Charter Intervention Accelerator](https://chong2026.github.io/A2J-Charter-Intervention-Accelerator/),
+opens on a home page listing the Charter appeals open for intervention now and the tools below, with one
+navigation bar across all pages: Monitor, Appeal tracker, Ottawa agents, Rules & news, Network map and Charts.
+
+**Rules & news** (`updates.html`) summarises the SCC's notices on interventions, starting with the
+pilot on intervener oral argument (hearings from April 12, 2027), alongside news and research. The
+entries are kept by hand in `data/intervention_updates.json` (summaries in our own words, linking the
+original). The Monitor also reads the SCC's list of Notices to the Profession on every run
+(`scc_notices.py`) and emails the maintainer when a new notice appears. It also saves the counsel
+sheet of every scheduled hearing (time allowed per party and intervener) before the SCC removes it
+(`scc_counsel_sheets.py`; see [docs/ORAL_ARGUMENT.md](docs/ORAL_ARGUMENT.md)).
+
 **Analysis of past cases (v2.0, December 2026)**
 
 - **Interactive Network Map** — interveners and the counsel who acted for them
@@ -31,7 +43,13 @@ under-resourced legal clinics find pro bono constitutional lawyers and vice vers
   most litigated Charter sections (`visualizations/A2J_Dashboard_NGOs.png`,
   `visualizations/A2J_Dashboard_Counsel.png`)
 
-All four are rebuilt from the cleaned dataset with
+- **Intervener oral argument baseline** — for every intervener in the Charter cases, whether
+  the Court allowed oral argument and for how many minutes, read from the orders on the
+  dockets (`scripts/build_oral_argument.py`, `scc_orders.py`). It is the baseline for the
+  SCC's intervention pilot for hearings after 12 April 2027, and the same reading runs on
+  the appeals the Monitor follows now. See [docs/ORAL_ARGUMENT.md](docs/ORAL_ARGUMENT.md).
+
+The network map, heatmap and dashboards are rebuilt from the cleaned dataset with
 `scripts/build_visualizations.py`, and published with the Monitor's site
 (`analysis.html` and `network.html`; `build_site.py` copies them in on every run).
 
@@ -46,7 +64,7 @@ All four are rebuilt from the cleaned dataset with
   Registry's keyword phrases (`charter_tags.py`, a lawyer-editable table).
 - Extracts the intervention deadlines from the Registrar's scheduling letter on
   the docket (motion for leave to intervene, responses, replies, factums).
-- Publishes a public page of Charter appeals open for intervention, with a
+- Publishes a public page of Charter appeals open for intervention (`monitor.html`), with a
   subscribable deadline calendar (`calendar.ics`) and open data (`cases.json`),
   built by `build_site.py` and hosted on GitHub Pages.
 - Checks its own health each run: if the SCC feed or pages change in a way that
@@ -77,6 +95,8 @@ All four are rebuilt from the cleaned dataset with
 ## Planned Development (2026–2027)
 
 - Expansion to Ontario and BC Courts of Appeal
+- Following the SCC intervention pilot (hearings after 12 April 2027) against the
+  oral-argument baseline
 - Intervention application toolkit with LLM-assisted drafting
 
 ## Repository Layout
@@ -87,8 +107,9 @@ visualizations/  network map, heatmap and dashboards
 data/            datasets, plus monitor.sqlite (state of the Monitor)
 run_monitor.py   Monitor entry point: feed -> docket pages -> SQLite -> email
 agent_matching.py  Ottawa agents with experience in a case's Charter sections (Stage 2)
-build_site.py    public site: open cases, tracker, Ottawa agents, charts and network map
+build_site.py    public site: home, Monitor (open cases), tracker, Ottawa agents, charts and network map
 scc_parse.py     parsing of SCC decision pages, dockets and scheduling letters
+scc_orders.py    reading intervener oral-argument rulings from docket orders
 alerts.py        alert email formatting and sending
 run_weekly.ps1   optional local runner for Windows
 scripts/         dataset rebuild (reclassify_scc, build_dataset), charts (build_visualizations), feed probes

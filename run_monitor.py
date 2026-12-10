@@ -27,6 +27,8 @@ from scc_tracker import parse_counsel, parse_parties, parse_proceedings, parse_p
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
 import agent_matching
+from scc_notices import NOTICES_URL, format_notice_email, mark_emailed, parse_notices, record_notices
+import scc_counsel_sheets
 from alerts import format_alert_email, format_subscriber_email, send_email
 from charter_tags import matches_filter, parse_filter, tag_charter_case
 
@@ -354,6 +356,65 @@ def smtp_send(subject: str, body: str, to_addr: str | None = None):
     )
 
 
+def check_notices(db, fetcher, health: "Health | None" = None) -> list[dict]:
+    """Read the SCC's Notices to the Profession; email the maintainer about new ones (scc_notices.py)."""
+    try:
+        notices = parse_notices(fetcher.get(NOTICES_URL))
+    except Exception as e:
+        if health:
+            health.warn(f"Could not read the SCC's Notices to the Profession ({NOTICES_URL}): {e}")
+        return []
+    if not notices:
+        if health:
+            health.warn(f"No notices found on {NOTICES_URL}; the page layout may have changed.")
+        return []
+    new = record_notices(db, notices)
+    if not new:
+        return []
+    subject, body = format_notice_email(new)
+    if any(not os.environ.get(k) for k in SMTP_REQUIRED):
+        print(f"\nNew SCC notice(s); email is not configured:\n{body}")
+        return new
+    try:
+        smtp_send(subject, body, os.environ.get("HEALTH_TO") or None)
+        mark_emailed(db, [n["url"] for n in new])
+        print(f"\nSent: {subject}")
+    except Exception as e:
+        print(f"! Could not send the new-notice email: {e}", file=sys.stderr)  # retried on the next run
+    return new
+
+
+def capture_counsel_sheets(db, fetcher, health: "Health | None" = None, today: date | None = None) -> int:
+    """Save the counsel sheet (time allowed per party and intervener) of every scheduled hearing,
+    before the SCC removes the page (scc_counsel_sheets.py). Returns how many were saved."""
+    today = today or date.today()
+    try:
+        hearings = scc_counsel_sheets.parse_schedule(fetcher.get(scc_counsel_sheets.SCHEDULE_URL))
+    except Exception as e:
+        if health:
+            health.warn(f"Could not read the SCC's scheduled hearings ({scc_counsel_sheets.SCHEDULE_URL}): {e}")
+        return 0
+    saved = failed = 0
+    for h in scc_counsel_sheets.due_for_fetch(db, hearings, today):
+        try:
+            sheet = scc_counsel_sheets.parse_counsel_sheet(fetcher.get(scc_counsel_sheets.SHEET_URL.format(h["case_no"])))
+        except requests.HTTPError:
+            continue  # not posted yet
+        except Exception:
+            failed += 1
+            continue
+        if sheet["rows"]:
+            scc_counsel_sheets.save_sheet(db, h["case_no"], h["case_name"], sheet, h["date"])
+            saved += 1
+        else:
+            failed += 1
+    if failed and not saved and health:
+        health.warn(f"{failed} counsel sheet(s) could not be read; the page layout may have changed "
+                    f"(e.g. {scc_counsel_sheets.SHEET_URL.format(hearings[0]['case_no']) if hearings else ''}).")
+    print(f"\nCounsel sheets saved this run: {saved}")
+    return saved
+
+
 def send_health_warning(problems: list[str]):
     """Email the maintainer (HEALTH_TO, else ALERT_TO). Never raises."""
     if not problems:
@@ -542,6 +603,8 @@ def main():
         process_new_grants(db, fetcher, health)
         refresh_recent(db, fetcher)
         track_charter_cases(db, fetcher, health)
+        check_notices(db, fetcher, health)
+        capture_counsel_sheets(db, fetcher, health)
         retag_all(db)
         check_stored_cases(db, health, date.today())
         maybe_send_alerts(db)

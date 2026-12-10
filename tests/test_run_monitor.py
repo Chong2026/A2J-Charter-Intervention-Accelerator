@@ -204,3 +204,46 @@ def test_send_to_subscribers_one_email_each_and_survives_failures(monkeypatch, c
 
 def test_mask():
     assert run_monitor.mask("jane.doe@example.org") == "ja***@example.org"
+
+
+def test_check_notices_records_and_reports_new(monkeypatch):
+    from scc_notices import NOTICES_URL
+    page_1 = '<tr><td data-sort="2024-06">June 2024</td><td><a href="24-06/">Amendments to the Rules</a></td></tr>'
+    page_2 = ('<tr><td data-sort="2027-09">September 2027</td><td><a href="27-09/">Interventions</a></td></tr>' + page_1)
+
+    class FakeFetcher:
+        def __init__(self, page):
+            self.page = page
+
+        def get(self, url):
+            assert url == NOTICES_URL
+            return self.page
+
+    for k in run_monitor.SMTP_REQUIRED:
+        monkeypatch.delenv(k, raising=False)
+    db = sqlite3.connect(":memory:")
+    assert run_monitor.check_notices(db, FakeFetcher(page_1)) == []          # first run: nothing new
+    new = run_monitor.check_notices(db, FakeFetcher(page_2))
+    assert [n["title"] for n in new] == ["Interventions"]
+    health = run_monitor.Health()
+    run_monitor.check_notices(db, FakeFetcher("<html>layout changed</html>"), health)
+    assert health.problems and "layout may have changed" in health.problems[0]
+
+
+def test_capture_counsel_sheets():
+    import requests
+    from datetime import date as _date
+    import scc_counsel_sheets
+    from test_scc_counsel_sheets import SCHEDULE, SHEET
+
+    class FakeFetcher:
+        def get(self, url):
+            if url == scc_counsel_sheets.SCHEDULE_URL:
+                return SCHEDULE
+            if url.endswith("/42141/"):
+                return SHEET
+            raise requests.HTTPError("404")          # 42501: sheet not posted yet
+
+    db = sqlite3.connect(":memory:")
+    assert run_monitor.capture_counsel_sheets(db, FakeFetcher(), today=_date(2026, 10, 1)) == 1
+    assert [r["minutes"] for r in scc_counsel_sheets.load_rows(db)] == [60, 10, 5]

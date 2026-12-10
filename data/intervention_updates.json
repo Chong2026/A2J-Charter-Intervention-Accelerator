@@ -1,0 +1,90 @@
+{
+  "_how_to_edit": "Entries for the site's Rules & news page (updates.html), newest first is not required: the page sorts by date. kind: court (the Court's own notices and rules), news (news reports and practitioner commentary), research (articles, reports, data), project (this project's own analyses). Write summaries in your own words and link the original; do not paste text from news articles. Do not list commentary from private law firms; news reports, bar associations, courts, governments, clinics and academic or NGO research are fine. 'featured': true shows the entry at the top with its 'points'. Dates are YYYY-MM-DD (or YYYY-MM).",
+  "updates": [
+    {
+      "date": "2026-11-19",
+      "kind": "court",
+      "featured": true,
+      "title": "Pilot project: oral argument by interveners must be requested (hearings from April 12, 2027)",
+      "source": "Supreme Court of Canada, Notice to the Profession (November 2026)",
+      "url": "https://www.scc-csc.ca/parties/arf-lrf/notices-avis/26-11/",
+      "url_fr": "https://www.scc-csc.ca/fr/parties/arf-lrf/notices-avis/26-11/",
+      "summary": "For appeals heard on or after April 12, 2027, no intervener is given time for oral argument by default. Interveners who want to argue must ask, and say how oral submissions would help the Court.",
+      "points": [
+        "No automatic time: the usual five minutes for interveners, and the ten minutes for an Attorney General who files a notice of intervention on a constitutional question (rule 33(4)), no longer apply by default. The March 2017 Notice on allotting time is suspended for these hearings.",
+        "How to ask: an intervener seeking leave makes the request in its motion for leave to intervene and explains how its oral submissions would be useful to the Court; an intervener as of right makes the request in its factum.",
+        "How long: interveners allowed to argue will usually have five to ten minutes (rule 59(2)).",
+        "In person or by video: counsel may appear in person or by videoconference, and the Court states that written-only, in-person and virtual submissions receive equal consideration.",
+        "Appearing in person: only one counsel may attend and argue, and counsel must file, with the notice of appearance (rule 71(4)), an attestation that the client was told appearing in person is optional and that every form of submission receives equal consideration.",
+        "Judgments will name up to four counsel for each intervener, including interveners that file written submissions only.",
+        "Unchanged: the Notice restates the requirements of rule 57 for a motion for leave to intervene and the November 2021 reminders (useful and different submissions, no position on the outcome, no new issues or challenges to findings of fact).",
+        "Not stated in the Notice: how requests for oral argument will be assessed, when the Court will decide them, and how long the pilot will run or how it will be evaluated."
+      ],
+      "tags": [
+        "oral argument",
+        "pilot",
+        "rule 57",
+        "rule 59",
+        "rule 71"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "project",
+      "title": "Baseline: intervener oral argument in SCC Charter cases, 2011–2025",
+      "source": "A2J Charter Intervention Accelerator",
+      "url": "https://github.com/Chong2026/A2J-Charter-Intervention-Accelerator/blob/main/docs/ORAL_ARGUMENT.md",
+      "summary": "For every intervener in the Charter cases decided from 2011 to 2025, whether the Court allowed oral argument and for how long, read from the orders on the SCC dockets. The starting point for measuring the pilot's effect.",
+      "tags": [
+        "oral argument",
+        "pilot",
+        "data"
+      ]
+    },
+    {
+      "date": "2021-11",
+      "kind": "court",
+      "title": "Interventions",
+      "source": "Supreme Court of Canada, Notice to the Profession (November 2021)",
+      "url": "https://www.scc-csc.ca/parties/arf-lrf/notices-avis/21-11/",
+      "summary": "Sets out what the Court expects of interveners: submissions that are useful and different from the parties'; an intervener's own view of the law rather than support for a party; no position on the outcome; no new issues, no challenge to findings of fact. The Court will avoid unduly imbalancing the arguments when deciding motions.",
+      "tags": [
+        "rule 57",
+        "scope of interventions"
+      ]
+    },
+    {
+      "date": "2017-03",
+      "kind": "court",
+      "title": "Allotting Time for Oral Argument",
+      "source": "Supreme Court of Canada, Notice to the Profession (March 2017)",
+      "url": "https://www.scc-csc.ca/parties/arf-lrf/notices-avis/17-03/",
+      "summary": "Interveners granted leave who asked for oral argument, and interveners as of right, were usually given five minutes. Suspended for hearings on or after April 12, 2027 by the November 2026 Notice.",
+      "tags": [
+        "oral argument"
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "kind": "news",
+      "title": "CBA statement on in-person interventions at the Supreme Court",
+      "source": "Canadian Bar Association",
+      "url": "https://cba.org/news/cba-applauds-openness-to-in-person-interventions-at-the-supreme-court/",
+      "summary": "The CBA's response to the pilot's in-person option.",
+      "tags": [
+        "pilot"
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "kind": "news",
+      "title": "New SCC pilot project gives intervenors option to appear in-person, more time for oral arguments",
+      "source": "Canadian Lawyer",
+      "url": "https://www.canadianlawyermag.com/news/general/new-scc-pilot-project-gives-intervenors-option-to-appear-in-person-more-time-for-oral-arguments/394945",
+      "summary": "News report on the pilot, with reactions from lawyers who intervene at the Court.",
+      "tags": [
+        "pilot"
+      ]
+    }
+  ]
+}
