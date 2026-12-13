@@ -247,3 +247,50 @@ def test_capture_counsel_sheets():
     db = sqlite3.connect(":memory:")
     assert run_monitor.capture_counsel_sheets(db, FakeFetcher(), today=_date(2026, 10, 1)) == 1
     assert [r["minutes"] for r in scc_counsel_sheets.load_rows(db)] == [60, 10, 5]
+
+
+def test_capture_counsel_sheets_not_posted_page_is_not_a_failure():
+    """The SCC answers an unposted counsel sheet with its "File not found" page, sometimes without
+    a 404 status. That must not raise a health warning (it did on Dec 12 and 13, 2026)."""
+    import json
+    from datetime import date as _date
+    import scc_counsel_sheets
+
+    schedule = json.dumps({"scheduled_hearings": [
+        {"case_no": "41976", "start_date": "2027-01-12", "case_name": {"en": "A v. B"}},
+        {"case_no": "42170", "start_date": "2027-01-13", "case_name": {"en": "C v. D"}},
+        {"case_no": "42332", "start_date": "2027-03-24", "case_name": {"en": "E v. F"}}]})
+    not_found = ("<html><head><title>Supreme Court of Canada | 404</title></head><body>"
+                 "<h1>Server Message File not found / Message du serveur - Fichier non trouvé</h1>"
+                 "<h2>HTTP 404: File not found</h2></body></html>")
+    asked = []
+
+    class FakeFetcher:
+        def get(self, url):
+            asked.append(url)
+            return schedule if url == scc_counsel_sheets.SCHEDULE_URL else not_found
+
+    db = sqlite3.connect(":memory:")
+    health = run_monitor.Health()
+    assert run_monitor.capture_counsel_sheets(db, FakeFetcher(), health, today=_date(2026, 12, 13)) == 0
+    assert health.problems == []
+    assert not any("/42332/" in u for u in asked)   # March hearing: too early to ask
+
+
+def test_capture_counsel_sheets_unreadable_sheet_still_warns():
+    import json
+    from datetime import date as _date
+    import scc_counsel_sheets
+
+    schedule = json.dumps({"scheduled_hearings": [
+        {"case_no": "41976", "start_date": "2027-01-12", "case_name": {"en": "A v. B"}}]})
+    changed = "<html><title>Counsel</title><body><div>Counsel | Parties | Time allowed</div></body></html>"
+
+    class FakeFetcher:
+        def get(self, url):
+            return schedule if url == scc_counsel_sheets.SCHEDULE_URL else changed
+
+    health = run_monitor.Health()
+    run_monitor.capture_counsel_sheets(sqlite3.connect(":memory:"), FakeFetcher(), health,
+                                       today=_date(2026, 12, 13))
+    assert health.problems and "/41976/" in health.problems[0]

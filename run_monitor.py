@@ -395,22 +395,29 @@ def capture_counsel_sheets(db, fetcher, health: "Health | None" = None, today: d
             health.warn(f"Could not read the SCC's scheduled hearings ({scc_counsel_sheets.SCHEDULE_URL}): {e}")
         return 0
     saved = failed = 0
+    failed_example = ""
     for h in scc_counsel_sheets.due_for_fetch(db, hearings, today):
+        url = scc_counsel_sheets.SHEET_URL.format(h["case_no"])
         try:
-            sheet = scc_counsel_sheets.parse_counsel_sheet(fetcher.get(scc_counsel_sheets.SHEET_URL.format(h["case_no"])))
+            html = fetcher.get(url)
         except requests.HTTPError:
             continue  # not posted yet
         except Exception:
             failed += 1
+            failed_example = failed_example or url
             continue
+        if scc_counsel_sheets.is_not_posted(html):
+            continue  # the SCC's "File not found" page, sometimes served without a 404 status
+        sheet = scc_counsel_sheets.parse_counsel_sheet(html)
         if sheet["rows"]:
             scc_counsel_sheets.save_sheet(db, h["case_no"], h["case_name"], sheet, h["date"])
             saved += 1
         else:
-            failed += 1
+            failed += 1   # a counsel table is on the page, but no rows could be read from it
+            failed_example = failed_example or url
     if failed and not saved and health:
         health.warn(f"{failed} counsel sheet(s) could not be read; the page layout may have changed "
-                    f"(e.g. {scc_counsel_sheets.SHEET_URL.format(hearings[0]['case_no']) if hearings else ''}).")
+                    f"(e.g. {failed_example}).")
     print(f"\nCounsel sheets saved this run: {saved}")
     return saved
 
