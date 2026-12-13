@@ -27,6 +27,7 @@ from scc_tracker import parse_counsel, parse_parties, parse_proceedings, parse_p
 from scc_parse import (classify_charter, html_to_lines, parse_item_lines,
                        parse_keywords_summary, parse_schedule)
 import agent_matching
+import factum_alerts
 from scc_notices import NOTICES_URL, format_notice_email, mark_emailed, parse_notices, record_notices
 import scc_counsel_sheets
 from alerts import format_alert_email, format_subscriber_email, send_email
@@ -89,6 +90,7 @@ def ensure_schema(db):
     for col, typ in TRACK_COLUMNS.items():
         if col not in cols:
             db.execute(f"ALTER TABLE pending_cases ADD COLUMN {col} {typ}")
+    factum_alerts.ensure_schema(db)
     db.commit()
 
 
@@ -227,15 +229,24 @@ def track_charter_cases(db, fetcher: Fetcher, health: Health | None = None, toda
     """Re-read the docket of every undecided Charter appeal about once a week.
 
     This keeps each case's schedule, interveners, hearing date and judgment up to date
-    after the intervention window closes. Returns the number of dockets read.
+    after the intervention window closes. Cases where a party's factum is due soon (or
+    overdue) or the hearing is near are re-read daily, so the factum alerts
+    (factum_alerts.py) go out within a day. Returns the number of dockets read.
     """
     health = health or Health()
     today = today or date.today()
-    stale = (datetime.combine(today, datetime.min.time()) - timedelta(days=TRACK_EVERY_DAYS)).isoformat()
+    midnight = datetime.combine(today, datetime.min.time())
+    stale = (midnight - timedelta(days=TRACK_EVERY_DAYS)).isoformat()
     rows = db.execute(
         "SELECT case_no FROM pending_cases WHERE is_charter = 1 AND (stage IS NULL OR stage != 'decided') "
         "AND (last_tracked IS NULL OR last_tracked < ? OR COALESCE(tracked_version, 1) < ?) "
         "ORDER BY last_tracked IS NOT NULL, last_tracked LIMIT ?", (stale, TRACK_VERSION, TRACK_MAX_PER_RUN)).fetchall()
+    due = [r[0] for r in rows]
+    for case_no in factum_alerts.watch_closely(db, today):
+        last = db.execute("SELECT last_tracked FROM pending_cases WHERE case_no=?", (case_no,)).fetchone()[0]
+        if case_no not in due and (not last or last < midnight.isoformat()) and len(due) < TRACK_MAX_PER_RUN:
+            due.append(case_no)
+    rows = [(c,) for c in due]
     for (case_no,) in rows:
         d = fetch_docket(fetcher, case_no)
         if not d["proceedings"]:
@@ -567,6 +578,44 @@ def maybe_send_alerts(db):
     print(f"Marked {len(to_mark)} Charter case(s) as alerted.")
 
 
+def maybe_send_factum_alerts(db, today: date | None = None) -> None:
+    """Email new factum filings and newly public factums (factum_alerts.py) to the maintainer
+    (ALERT_TO) and to each subscriber whose sections match. Events stay queued, and are tried
+    again on the next run, if email is not configured or the maintainer's email fails."""
+    queued = factum_alerts.detect(db, today)
+    events = factum_alerts.pending(db, split_tags)
+    if not events:
+        print("\nNo new factum updates to send.")
+        return
+    print(f"\n{len(events)} factum update(s) to send ({queued} new this run).")
+    missing = [k for k in SMTP_REQUIRED if not os.environ.get(k)]
+    if missing:
+        print(f"Factum updates not emailed: email is not configured (missing: {', '.join(missing)}).")
+        return
+    wanted = parse_filter(os.environ.get("ALERT_SECTIONS"))
+    mode = (os.environ.get("ALERT_SECTIONS_MODE") or "extra").strip().lower()
+    subs, _bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
+    maintainer, to_subs = factum_alerts.plan_emails(events, subs, wanted, mode, today)
+    if maintainer:
+        try:
+            smtp_send(*maintainer)
+        except Exception as e:
+            print(f"! Failed to send the factum update email: {e}", file=sys.stderr)
+            return  # nothing marked, so the next run tries again
+        print(f"Sent: {maintainer[0]}")
+    sent = failed = 0
+    for to, subject, body in to_subs:
+        try:
+            smtp_send(subject, body, to)
+            sent += 1
+        except Exception as e:
+            failed += 1
+            print(f"! Failed to email subscriber {mask(to)}: {type(e).__name__}", file=sys.stderr)
+    if subs:
+        print(f"Factum updates to subscribers: emailed {sent}" + (f", failed {failed}" if failed else ""))
+    factum_alerts.mark_emailed(db, events)
+
+
 def report(db):
     print("\n=== Charter cases with leave granted ===")
     cases = db.execute(
@@ -615,6 +664,7 @@ def main():
         retag_all(db)
         check_stored_cases(db, health, date.today())
         maybe_send_alerts(db)
+        maybe_send_factum_alerts(db)
         report(db)
     except Exception as e:
         health.warn(f"The Monitor crashed: {type(e).__name__}: {e}")
