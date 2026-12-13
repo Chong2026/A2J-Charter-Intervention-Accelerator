@@ -21,6 +21,7 @@ SCHEDULE_URL = "https://www.scc-csc.ca/data/scheduled-hearings.json"
 SHEET_URL = "https://www.scc-csc.ca/cases-dossiers/hearings-audiences/scheduled-prevues/{}/"
 REFRESH_DAYS = 3          # re-read a saved sheet this often until the hearing
 MAX_PER_RUN = 25          # at most this many sheets per run
+LOOKAHEAD_DAYS = 30       # the SCC posts a sheet a week or two before the hearing; don't ask sooner
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS counsel_sheet_pages (
@@ -56,6 +57,15 @@ def _minutes(text: str):
         return int(m.group(1))
     m = re.search(r"(\d+)\s*h\s*(\d*)", text or "", re.I)  # "1h30"
     return int(m.group(1)) * 60 + int(m.group(2) or 0) if m else None
+
+
+def is_not_posted(html: str) -> bool:
+    """True for the SCC's "File not found" page. A sheet that is not posted yet answers with this
+    page, and not always with an HTTP 404 status, so it must not be read as a layout change."""
+    soup = BeautifulSoup(html, "lxml")
+    title = soup.title.get_text(" ", strip=True) if soup.title else ""
+    text = soup.get_text(" ", strip=True).lower()
+    return bool(re.search(r"\b404\b", title) or "file not found" in text or "fichier non trouvé" in text)
 
 
 def parse_counsel_sheet(html: str) -> dict:
@@ -121,6 +131,8 @@ def due_for_fetch(db, hearings: list[dict], today: date) -> list[dict]:
     for h in hearings:
         if h["date"] and h["date"] < today.isoformat():
             continue
+        if h["date"] and h["date"] > (today + timedelta(days=LOOKAHEAD_DAYS)).isoformat():
+            continue   # too early: the sheet won't be posted yet
         row = db.execute("SELECT MAX(last_fetched) FROM counsel_sheet_pages WHERE case_no=?",
                          (h["case_no"],)).fetchone()
         last = row[0] if row else None
