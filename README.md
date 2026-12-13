@@ -91,6 +91,12 @@ The network map, heatmap and dashboards are rebuilt from the cleaned dataset wit
   addresses are never published; `python run_monitor.py --preview-alerts` prints what each
   would receive without sending anything. The site's "Get email alerts" button links to
   the sign-up form set in the `SUBSCRIBE_URL` repository variable.
+- Emails a factum update (`factum_alerts.py`) when the appellant's or respondent's
+  factum is filed on a Charter appeal, and when the SCC posts the factums on the docket.
+  It goes to the maintainer and to each subscriber whose sections match, with the next
+  intervener deadlines. Dockets are re-read daily while a party's factum is due soon or
+  overdue, and in the five weeks before the hearing, so the email arrives within about a
+  day; other open appeals are re-read weekly. Each update is sent once.
 
 ## Planned Development (2026–2027)
 
@@ -111,6 +117,7 @@ build_site.py    public site: home, Monitor (open cases), tracker, Ottawa agents
 scc_parse.py     parsing of SCC decision pages, dockets and scheduling letters
 scc_orders.py    reading intervener oral-argument rulings from docket orders
 alerts.py        alert email formatting and sending
+factum_alerts.py emails when a party factum is filed or the factums are made public
 run_weekly.ps1   optional local runner for Windows
 scripts/         dataset rebuild (reclassify_scc, build_dataset), charts (build_visualizations), feed probes
 sql/             draft schema for the planned database migration
