@@ -31,6 +31,7 @@ import factum_alerts
 from scc_notices import NOTICES_URL, format_notice_email, mark_emailed, parse_notices, record_notices
 import scc_counsel_sheets
 from alerts import format_alert_email, format_subscriber_email, send_email
+import brevo
 from charter_tags import matches_filter, parse_filter, tag_charter_case
 
 FEED_URL = "https://decisions.scc-csc.ca/scc-csc/scc-l-csc-a/en/json/rss.do"
@@ -496,10 +497,82 @@ def mask(email: str) -> str:
     return f"{user[:2]}***@{domain}"
 
 
-def send_to_subscribers(cases: list[dict]) -> None:
-    """Email each subscriber (ALERT_SUBSCRIBERS) the newly alerted cases that match their sections.
-    One email per person, addressed to them alone. A failure for one subscriber is reported
-    and the others still go out."""
+def brevo_settings(health: "Health | None" = None) -> dict | None:
+    """The Brevo settings, if subscriber alerts go through Brevo (BREVO_API_KEY is set), else None.
+
+    BREVO_API_KEY (secret): Brevo API key. BREVO_LISTS (variable): which Brevo list holds which
+    sections, e.g. "all=2, s. 7=3, s. 15=4" (see brevo.py). BREVO_SENDER (variable): the sender
+    address verified in Brevo (defaults to ALERT_FROM). A setting that is missing or wrong is a
+    health problem, because subscribers would silently get nothing."""
+    key = (os.environ.get("BREVO_API_KEY") or "").strip()
+    if not key:
+        return None
+
+    def problem(msg):
+        if health:
+            health.warn(msg)
+        else:
+            print(f"! {msg}", file=sys.stderr)
+
+    try:
+        list_map = brevo.parse_list_map(os.environ.get("BREVO_LISTS"))
+    except ValueError as e:
+        problem(f"Subscriber alerts not sent: {e}.")
+        return None
+    if not list_map:
+        problem("Subscriber alerts not sent: BREVO_API_KEY is set but BREVO_LISTS is empty.")
+        return None
+    sender = (os.environ.get("BREVO_SENDER") or os.environ.get("ALERT_FROM") or "").strip()
+    if not sender:
+        problem("Subscriber alerts not sent: set BREVO_SENDER to the sender address verified in Brevo.")
+        return None
+    if os.environ.get("ALERT_SUBSCRIBERS"):
+        print("! ALERT_SUBSCRIBERS is ignored because Brevo is set up; delete that secret.", file=sys.stderr)
+    return {"api_key": key, "lists": list_map, "sender": sender,
+            "subscribe_url": (os.environ.get("SUBSCRIBE_URL") or "").strip() or None}
+
+
+def send_brevo_campaigns(cfg: dict, campaigns: list[tuple[tuple[int, ...], str, str]], kind: str,
+                         health: "Health | None" = None, session=None) -> int:
+    """Send each (list ids, subject, plain-text body) as one Brevo campaign. A failure is a health
+    problem (so the maintainer hears about it) and the other campaigns still go out.
+    Returns how many were sent."""
+    sent = 0
+    for list_ids, subject, body in campaigns:
+        try:
+            brevo.send_campaign(api_key=cfg["api_key"], sender_email=cfg["sender"],
+                                name=brevo.campaign_name(kind, list_ids), subject=subject,
+                                html_body=brevo.to_html(body, cfg["subscribe_url"]), list_ids=list_ids,
+                                **({"session": session} if session else {}))
+            sent += 1
+        except Exception as e:
+            msg = f"Brevo did not send the {kind} email to lists {list(list_ids)}: {e}"
+            if health:
+                health.warn(msg)
+            else:
+                print(f"! {msg}", file=sys.stderr)
+    if campaigns:
+        print(f"Brevo {kind} campaigns: sent {sent} of {len(campaigns)}")
+    return sent
+
+
+def plan_brevo_alerts(cases: list[dict], list_map) -> list[tuple[tuple[int, ...], str, str]]:
+    """[(list ids, subject, body)]: one campaign per group of cases going to the same Brevo lists."""
+    out = []
+    for list_ids, group in brevo.group_by_lists(cases, list_map):
+        subject, body = format_alert_email(group)
+        out.append((list_ids, subject, body))
+    return out
+
+
+def send_to_subscribers(cases: list[dict], health: "Health | None" = None) -> None:
+    """Send the newly alerted cases to subscribers: through Brevo if it is set up (brevo_settings),
+    otherwise to each address in ALERT_SUBSCRIBERS, one email per person, addressed to them alone.
+    A failure for one subscriber is reported and the others still go out."""
+    cfg = brevo_settings(health)
+    if cfg:
+        send_brevo_campaigns(cfg, plan_brevo_alerts(cases, cfg["lists"]), "alert", health)
+        return
     subs, bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
     if bad:
         print(f"! {bad} line(s) in ALERT_SUBSCRIBERS are not 'email' or 'email | sections'; skipped.", file=sys.stderr)
@@ -517,13 +590,25 @@ def send_to_subscribers(cases: list[dict]) -> None:
 
 def preview_alerts(db, n: int = 3) -> None:
     """Print the emails the Monitor would send for the n most recent Charter cases, without
-    sending anything or contacting the SCC: to check ALERT_SUBSCRIBERS and the wording."""
+    sending anything or contacting the SCC or Brevo: to check BREVO_LISTS (or ALERT_SUBSCRIBERS)
+    and the wording."""
     rows = db.execute("SELECT case_no FROM pending_cases WHERE is_charter = 1 ORDER BY granted_on DESC LIMIT ?",
                       (n,)).fetchall()
     keep = {r[0] for r in rows}
     cases = [c for c in get_charter_cases_for_alert(db, only_unalerted=False) if c["case_no"] in keep]
     subject, body = format_alert_email(cases)
     print(f"=== To the maintainer (ALERT_TO) ===\nSubject: {subject}\n\n{body}\n")
+    if os.environ.get("BREVO_LISTS"):
+        try:
+            list_map = brevo.parse_list_map(os.environ.get("BREVO_LISTS"))
+        except ValueError as e:
+            print(f"! {e}")
+            return
+        campaigns = plan_brevo_alerts(cases, list_map)
+        print(f"=== Brevo: {len(campaigns)} campaign(s) from BREVO_LISTS ===")
+        for list_ids, subj, b in campaigns:
+            print(f"\n--- To Brevo list(s) {', '.join(map(str, list_ids))} ---\nSubject: {subj}\n\n{b}")
+        return
     subs, bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
     print(f"=== Subscribers: {len(subs)} read from ALERT_SUBSCRIBERS" + (f", {bad} unreadable line(s)" if bad else "") + " ===")
     planned = {to: (subj, b) for to, subj, b in plan_subscriber_emails(cases, subs)}
@@ -536,7 +621,7 @@ def preview_alerts(db, n: int = 3) -> None:
             print(f"\n--- To {sub['email']} ({secs}): nothing in these cases ---")
 
 
-def maybe_send_alerts(db):
+def maybe_send_alerts(db, health: "Health | None" = None):
     """Email the not-yet-alerted Charter cases, if SMTP is configured.
 
     ALERT_SECTIONS (e.g. "s. 7, s. 15") picks sections of special interest, and
@@ -573,12 +658,12 @@ def maybe_send_alerts(db):
             return  # nothing marked, so the next run tries again
         print(f"\nSent: {subject}")
 
-    send_to_subscribers(to_mark)
+    send_to_subscribers(to_mark, health)
     mark_alerted(db, [c["case_no"] for c in to_mark])
     print(f"Marked {len(to_mark)} Charter case(s) as alerted.")
 
 
-def maybe_send_factum_alerts(db, today: date | None = None) -> None:
+def maybe_send_factum_alerts(db, today: date | None = None, health: "Health | None" = None) -> None:
     """Email new factum filings and newly public factums (factum_alerts.py) to the maintainer
     (ALERT_TO) and to each subscriber whose sections match. Events stay queued, and are tried
     again on the next run, if email is not configured or the maintainer's email fails."""
@@ -594,7 +679,8 @@ def maybe_send_factum_alerts(db, today: date | None = None) -> None:
         return
     wanted = parse_filter(os.environ.get("ALERT_SECTIONS"))
     mode = (os.environ.get("ALERT_SECTIONS_MODE") or "extra").strip().lower()
-    subs, _bad = parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))
+    cfg = brevo_settings(health)
+    subs = [] if cfg else parse_subscribers(os.environ.get("ALERT_SUBSCRIBERS"))[0]
     maintainer, to_subs = factum_alerts.plan_emails(events, subs, wanted, mode, today)
     if maintainer:
         try:
@@ -613,7 +699,18 @@ def maybe_send_factum_alerts(db, today: date | None = None) -> None:
             print(f"! Failed to email subscriber {mask(to)}: {type(e).__name__}", file=sys.stderr)
     if subs:
         print(f"Factum updates to subscribers: emailed {sent}" + (f", failed {failed}" if failed else ""))
+    if cfg:
+        send_brevo_campaigns(cfg, plan_brevo_factum_updates(events, cfg["lists"], today), "factum update", health)
     factum_alerts.mark_emailed(db, events)
+
+
+def plan_brevo_factum_updates(events: list[dict], list_map, today: date | None = None):
+    """[(list ids, subject, body)]: one campaign per group of factum updates going to the same Brevo lists."""
+    out = []
+    for list_ids, group in brevo.group_by_lists(events, list_map):
+        subject, body = factum_alerts.format_factum_email(group, None, today)
+        out.append((list_ids, subject, body))
+    return out
 
 
 def report(db):
@@ -638,7 +735,7 @@ def main():
     ap.add_argument("--db", default="data/monitor.sqlite", help="SQLite file (default: data/monitor.sqlite)")
     ap.add_argument("--preview-alerts", action="store_true",
                     help="print the emails for the 3 most recent Charter cases (maintainer and each subscriber "
-                         "in ALERT_SUBSCRIBERS) without sending anything or contacting the SCC")
+                         "or Brevo list in BREVO_LISTS) without sending anything or contacting the SCC")
     args = ap.parse_args()
     if args.preview_alerts:
         db = sqlite3.connect(args.db)
@@ -663,8 +760,8 @@ def main():
         capture_counsel_sheets(db, fetcher, health)
         retag_all(db)
         check_stored_cases(db, health, date.today())
-        maybe_send_alerts(db)
-        maybe_send_factum_alerts(db)
+        maybe_send_alerts(db, health)
+        maybe_send_factum_alerts(db, health=health)
         report(db)
     except Exception as e:
         health.warn(f"The Monitor crashed: {type(e).__name__}: {e}")
