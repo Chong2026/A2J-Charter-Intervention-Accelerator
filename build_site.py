@@ -2,7 +2,8 @@
 
 Writes these files to site/ (published by GitHub Pages). Every page carries the same top
 navigation (nav_html), with the current page marked:
-  index.html    home: what is open for intervention now, and the tools
+  index.html    home: why the project exists, what is open for intervention now, and the tools
+  about.html    how it was made: the story, how the data is created, human review, AI use, design decisions
   monitor.html  the Monitor: open Charter cases, their Charter issues and intervention deadlines
   tracker.html  every Charter appeal followed so far: stage, interveners, hearing, judgment, docket history
   agents.html   Ottawa agents who have acted for non-government interveners in Charter cases (Stage 2)
@@ -42,6 +43,7 @@ NAV = [  # (page, label): the same top navigation on every page
     ("updates.html", "Rules & news"),
     ("network.html", "Network map"),
     ("analysis.html", "Charts"),
+    ("about.html", "How it was made"),
 ]
 NAV_CSS = """
 .site-nav { background: var(--surface); border-bottom: 1px solid var(--line);
@@ -204,6 +206,23 @@ table.agents-table td.n, table.agents-table th.n { text-align: right; padding-ri
 .updates-list a.title:hover { text-decoration: underline; }
 .updates-list p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
 table.notices td { font-size: 14px; }
+.story { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 28px 0 0; }
+.story div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.story h3 { margin: 0 0 6px; font-size: 16px; }
+.story p { margin: 0; color: var(--muted); font-size: 14px; }
+.about h2 { font-size: 22px; text-transform: none; letter-spacing: 0; color: var(--text);
+  font-family: Georgia, "Times New Roman", serif; margin: 40px 0 10px; }
+.about h3 { font-size: 16px; margin: 22px 0 6px; }
+.about p, .about li { max-width: 700px; }
+.about ol, .about ul { padding-left: 22px; }
+.about li { margin: 0 0 8px; }
+.toc { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.figures div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.figures strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.figures span { color: var(--muted); font-size: 13px; }
+.decisions dt { font-weight: 600; margin: 16px 0 2px; }
+.decisions dd { margin: 0; color: var(--muted); max-width: 700px; }
 """ + NAV_CSS
 
 RECORDS_REQUEST_URL = "https://www.scc-csc.ca/cases-dossiers/records-documents/request-demande/"
@@ -872,6 +891,247 @@ FOOTER_ABOUT = (f'<p>Part of the <a href="{REPO_URL}">A2J Charter Intervention A
                 'York University, with support from the Law Foundation of Ontario. Code under the MIT Licence.</p>')
 
 
+CLEAN_DIR = Path(__file__).resolve().parent / "data" / "clean"
+REVIEW_CSV = Path(__file__).resolve().parent / "data" / "reclassify" / "scc_charter_review.csv"
+VALIDATION_CSV = Path(__file__).resolve().parent / "data" / "classifier_validation_reclassified.csv"
+
+
+def _read_csv(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def dataset_stats(clean_dir: Path | None = None, review_csv: Path | None = None,
+                  validation_csv: Path | None = None) -> dict:
+    """Figures for the home and About pages, counted from the files in the repository on every build,
+    so the pages never drift from the data. A missing file just leaves its figures out."""
+    clean_dir = clean_dir or CLEAN_DIR
+    st: dict = {}
+    try:
+        cases = _read_csv(clean_dir / "cases.csv")
+        charter = [c for c in cases if c.get("layer") == "charter"]
+        old = [c for c in cases if c.get("in_old_402") == "True"]
+        st.update(cases=len(cases), charter=len(charter),
+                  core=sum(c.get("tier") == "core" for c in charter),
+                  argued=sum(c.get("tier") == "argued" for c in charter),
+                  constitutional=sum(c.get("layer") == "constitutional" for c in cases),
+                  old=len(old), old_not_charter=sum(c.get("layer") != "charter" for c in old),
+                  old_missing=sum(c.get("in_old_402") != "True" for c in charter))
+        iv = [r for r in _read_csv(clean_dir / "interveners.csv") if r.get("layer") == "charter"]
+        st.update(interventions=len(iv), interveners=len({r["intervener"] for r in iv}),
+                  ngo_share=round(100 * sum(r.get("intervener_type") == "NGO" for r in iv) / len(iv)) if iv else 0)
+    except (OSError, KeyError):
+        pass
+    try:
+        st["hand_checked"] = sum(bool((r.get("manual_tier") or "").strip())
+                                 for r in _read_csv(review_csv or REVIEW_CSV))
+    except OSError:
+        pass
+    try:
+        v = _read_csv(validation_csv or VALIDATION_CSV)
+        tp = sum(r["manual_label"] == "charter" and r["predicted"] == "1" for r in v)
+        flagged = sum(r["predicted"] == "1" for r in v)
+        actual = sum(r["manual_label"] == "charter" for r in v)
+        if flagged and actual:
+            st.update(precision=f"{100 * tp / flagged:.1f}", recall=f"{100 * tp / actual:.1f}",
+                      tp=tp, flagged=flagged, actual=actual, validated=len(v))
+    except (OSError, KeyError):
+        pass
+    return st
+
+
+def _story_strip(st: dict) -> str:
+    """Three short cards under the home page header: why it matters, the gap, how it works."""
+    why = ("Interveners bring perspectives the parties may not, and they help shape what the Charter means. "
+           + (f"In the {st['charter']} Charter cases the SCC decided from 2011 to 2025 there were "
+              f"{st['interventions']:,} interventions, {st['ngo_share']}% of them by non-government organisations."
+              if "interventions" in st else ""))
+    return f"""<div class="story">
+    <div><h3>Why interventions matter</h3><p>{why}</p></div>
+    <div><h3>The gap</h3><p>Leave grants and intervention deadlines are posted case by case on the SCC's dockets.
+      Watching them takes time that small clinics and community groups rarely have, and from April 2027 interveners
+      must also ask for oral argument in the leave motion itself.</p></div>
+    <div><h3>How it works</h3><p>Every day the Monitor reads the SCC's leave decisions, flags Charter appeals and
+      reads the deadlines from the docket. The tools run on fixed rules, not an AI model, and every result links to
+      its SCC docket. <a href="about.html">How it was made &rarr;</a></p></div>
+  </div>"""
+
+
+def build_about_html(cases: list[dict], n_agents: int, now: datetime, st: dict | None = None) -> str:
+    """about.html: the project's story, how the data is created, human review, AI use and design decisions."""
+    st = dataset_stats() if st is None else st
+
+    def fig(key, label, fmt="{:,}"):
+        return f"<div><strong>{fmt.format(st[key])}</strong><span>{label}</span></div>" if key in st else ""
+
+    figures = "".join([
+        f"<div><strong>{len(cases)}</strong><span>Charter appeals followed by the Monitor since September 2026</span></div>",
+        fig("charter", "Charter cases decided 2011&ndash;2025, read from the dockets"),
+        fig("interventions", "interventions in those cases"),
+        fig("interveners", "distinct interveners"),
+        f"<div><strong>{n_agents}</strong><span>Ottawa agents with Charter-case experience</span></div>" if n_agents else "",
+    ])
+    rebuild = (f"""<p>The first version of the dataset (a 2026 course project) picked {st['old']} cases with one keyword
+      search over the judgments. On review, {st['old_not_charter']} of them were not Charter cases and
+      {st['old_missing']} Charter cases were missing. So the dataset was rebuilt from the SCC Registry docket of every
+      appeal decided from 2011 to 2025 ({st['cases']} cases):</p>""" if "old" in st else "<p>The past-cases dataset was rebuilt from the SCC Registry dockets:</p>")
+    tiers = (f"<p>The result: {st['charter']} Charter cases ({st['core']} core, {st['argued']} argued), plus "
+             f"{st['constitutional']} other constitutional and Aboriginal law cases kept as a separate layer.</p>"
+             if "charter" in st else "")
+    hand = (f"<strong>{st['hand_checked']} cases checked by hand.</strong> " if "hand_checked" in st else
+            "<strong>Cases checked by hand.</strong> ")
+    accuracy = (f"""<li><strong>The Monitor's classifier is tested against that answer key.</strong> Run over all
+      {st['validated']} dockets, it is right {st['precision']}% of the time when it flags a case
+      ({st['tp']} of {st['flagged']}), and it catches {st['recall']}% of Charter cases ({st['tp']} of {st['actual']}).
+      The missed cases argue the Charter without naming it in the Registry's keywords. The test can be re-run offline:
+      <code>python scripts/validate_classifier.py reclassified</code>.</li>""" if "precision" in st else "")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it was made · {SITE_NAME}</title>
+<meta name="description" content="Why the SCC Charter Intervention Accelerator exists, how its data is made and checked, and the design decisions behind it.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+{nav_html("about.html")}
+<header><div class="wrap">
+  <p class="eyebrow">About this project</p>
+  <h1>How it was made</h1>
+  <p class="lede">Why this project exists, where every figure on the site comes from, what a person checked by hand,
+    how AI was and was not used, and the choices behind the design.</p>
+  <ul class="toc">
+    <li><a href="#story">The story</a></li><li><a href="#data">How the data is created</a></li>
+    <li><a href="#review">Human review</a></li><li><a href="#ai">Built with AI</a></li>
+    <li><a href="#decisions">Design decisions</a></li><li><a href="#limits">Limits</a></li>
+    <li><a href="#next">The bigger picture</a></li>
+  </ul>
+</div></header>
+<main class="wrap about">
+
+  <h2 id="story">The story</h2>
+  <p>Third-party interveners are how people who are not parties to a case, such as legal clinics, community
+    organisations, unions and rights groups, bring their perspective to the Supreme Court of Canada. In Charter appeals
+    they can speak for people most affected by the outcome who are not before the Court.</p>
+  <p>But intervening starts with timing. The Court posts its leave decisions, and the Registrar later sets each
+    appeal's deadline for a motion for leave to intervene in a letter on that appeal's docket. Watching every docket
+    takes time that small clinics and community groups rarely have. This project began as a
+    map of who has intervened in Charter cases and who acted for them, and grew into a set of tools that find the
+    appeals in time, follow them to judgment, and point to experienced Ottawa agents.</p>
+  <div class="figures">{figures}</div>
+
+  <h2 id="data">How the data is created</h2>
+  <h3>Current appeals: the Monitor, every day</h3>
+  <ol>
+    <li>Read the SCC's public feed of leave decisions and keep the granted applications.</li>
+    <li>Open each docket and flag Charter cases from the Registry's subject keywords and case summary.</li>
+    <li>Tag the Charter sections at issue and read the intervention deadlines from the Registrar's scheduling letter.</li>
+    <li>Store everything in a database and keep re-reading the docket until judgment: interveners, counsel and
+      Ottawa agents, factums filed and posted, the hearing and the judgment.</li>
+    <li>Rebuild this website, and email alerts for new Charter appeals and factum updates, by Charter section.</li>
+    <li>Check its own health: if the SCC's feed or pages change in a way that could make it miss cases, it sends a
+      warning.</li>
+  </ol>
+  <p>It runs on GitHub Actions. The SCC's dockets are read about one page per second, with a contact address in every
+    request, and every case on the site links back to its docket.</p>
+  <h3>Past cases: the 2011&ndash;2025 dataset</h3>
+  {rebuild}
+  <ul>
+    <li>Each case was sorted into a tier from three independent signals: the Registry's subject keywords, the
+      headnote catchwords, and how often the judgment refers to the Canadian Charter (not the Quebec Charter or other
+      "charters").</li>
+    <li>Interveners and counsel were re-read from each docket. Joint filings were split into their members, spelling
+      variants of the same organisation were merged, and every intervener was typed (Attorney General, government,
+      Indigenous government, NGO, union, company, individual).</li>
+  </ul>
+  {tiers}
+  <p>The method is written up in
+    <a href="{REPO_URL}/blob/main/docs/CHARTER_RECLASSIFICATION.md">the reclassification notes</a> and
+    <a href="{REPO_URL}/blob/main/docs/CLEAN_DATASET.md">the dataset notes</a>; the tables are
+    <a href="{REPO_URL}/tree/main/data/clean">open data (CSV)</a>.</p>
+
+  <h2 id="review">Human review</h2>
+  <ul>
+    <li>{hand}Where the signals disagreed or looked doubtful, a person read the case and decided its tier under
+      written rules (for example: keep a case as a Charter case if a Charter question was before the Court at any
+      stage). The other cases keep their suggested tier.</li>
+    {accuracy}
+    <li><strong>Built with practitioners.</strong> The Monitor's design follows interviews with three SCC intervention
+      practitioners. They asked for alerts by Charter section, for each appeal to be followed after the first alert,
+      and for notice when the parties file their factums; all three are now on the site and in the alerts.</li>
+    <li><strong>Always verify.</strong> The tools point to the source; they do not replace it. Every date should be
+      confirmed on the SCC docket and in the Rules of the Supreme Court of Canada.</li>
+  </ul>
+
+  <h2 id="ai">Built with AI, checked by a person</h2>
+  <ul>
+    <li><strong>No AI in the running tools.</strong> The Monitor, the Charter classifier, deadline extraction and
+      agent matching run on fixed rules: keyword matching and reading the SCC's own pages. The same input always gives
+      the same result, and every result can be traced to a docket.</li>
+    <li><strong>AI as a coding assistant.</strong> The code was written with Claude (Anthropic), through Claude Code.
+      Every change was reviewed before it was merged, and the code is covered by automated tests.</li>
+    <li><strong>A group of subagents.</strong> [To fill in: how the group of subagents was used, what each did,
+      and how their work was checked.]</li>
+    <li><strong>Data.</strong> The original course dataset used a language model to extract intervener and counsel
+      names. The rebuilt dataset reads them from the dockets with rule-based code instead.</li>
+    <li><strong>Public data only.</strong> The project uses only public SCC and A2AJ data.</li>
+  </ul>
+
+  <h2 id="decisions">Design decisions</h2>
+  <dl class="decisions">
+    <dt>Deadlines from the Registrar's letter, not from the Rules</dt>
+    <dd>The Registrar sets the actual dates for each appeal, so reading them from the docket is more reliable than
+      computing them.</dd>
+    <dt>Fixed rules rather than an AI model in the tools</dt>
+    <dd>Lawyers need to know why a case was flagged. Rules give the same answer every time and can be checked and
+      corrected; the Charter section tags are a table a lawyer can edit.</dd>
+    <dt>Finish the Monitor first</dt>
+    <dd>The practitioners said early notice and following each appeal mattered more than Ottawa agents, so section
+      alerts, the appeal tracker and factum alerts came before more agent work.</dd>
+    <dt>Ottawa agents as a starting point, not a recommendation</dt>
+    <dd>Agents are ranked by experience in the same Charter sections, one per firm so users see a spread of firms.
+      The docket does not say whether an agent acted pro bono, so the site does not claim it.</dd>
+    <dt>A static site rebuilt every day</dt>
+    <dd>No server and no running cost, and nothing to go down between runs. Deadlines are also published as a
+      calendar feed and the data as open JSON and CSV.</dd>
+    <dt>Subscribers' addresses are never published</dt>
+    <dd>Alert subscribers are kept out of the public repository and the site.</dd>
+    <dt>Open, with the Court's terms respected</dt>
+    <dd>Code is under the MIT Licence and the project's own data work under CC BY 4.0. Docket information is
+      reproduced for non-commercial use under the SCC's terms, as a copy and not an official version.</dd>
+  </dl>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>The site lists only appeals the classifier flags, so a Charter appeal it misses does not appear.</li>
+    <li>The past-cases dataset ends with 2025 decisions; 2026 decisions will be added once the A2AJ data covers the
+      full year.</li>
+    <li>Agent suggestions reflect docket appearances only, not pro bono work or current availability.</li>
+  </ul>
+
+  <h2 id="next">The bigger picture</h2>
+  <p>The SCC's pilot for hearings from April 12, 2027 ends oral argument by default for interveners: each must ask
+    for it in the leave motion and explain why it would help the Court. In 2022&ndash;2025, 97% of non-government
+    interveners argued orally. The project holds that baseline and will follow every Charter appeal heard under the
+    pilot, so its effect on public-interest interveners can be measured
+    (<a href="updates.html">Rules &amp; news</a>).</p>
+  <p>Next: opening the email alerts to a small group of practitioners, looking at intervention in the provincial
+    Courts of Appeal, adding 2026 decisions, and a toolkit to help prepare an intervention.</p>
+
+  <h2 id="thanks">Acknowledgements</h2>
+  <p>Built by Chong Tan as an Innovation Fellow (2026&ndash;2027) of the Access to Algorithmic Justice (A2AJ) Project at
+    Osgoode Hall Law School, York University, with support from the Law Foundation of Ontario. It uses the A2AJ
+    Canadian case law dataset for case identification. Thanks to the intervention practitioners who shared their
+    advice.</p>
+</main>
+<footer><div class="wrap">
+  <p><strong>Always verify.</strong> A research tool, not legal advice. Case information is reproduced from the dockets
+    on the <a href="https://www.scc-csc.ca/">Supreme Court of Canada website</a>; not an official version, and not
+    affiliated with or endorsed by the Court.</p>
+  <p class="updated">Figures updated {_esc(_nice_date(now.date().isoformat()))} &middot;
+    <a href="{REPO_URL}">Source code and data</a></p>
+</div></footer>
+</body></html>
+"""
+
+
 def _subscribe_button() -> str:
     # SUBSCRIBE_URL (a repository variable): sign-up form or mailto: link for email alerts
     sub_url = (os.environ.get("SUBSCRIBE_URL") or "").strip()
@@ -880,8 +1140,9 @@ def _subscribe_button() -> str:
 
 def build_home_html(cases: list[dict], n_agents: int, today: date, now: datetime,
                     featured: dict | None = None) -> str:
-    """index.html: what is open for intervention now, and a map of the tools."""
+    """index.html: why the project exists, what is open for intervention now, and a map of the tools."""
     open_, pending, in_progress, _ = split_cases(cases, today)
+    stats = dataset_stats()
     items = []
     for c in open_:
         m = c["intervention_motion_deadline"]
@@ -912,15 +1173,16 @@ def build_home_html(cases: list[dict], n_agents: int, today: date, now: datetime
 {nav_html("index.html")}
 <header><div class="wrap">
   <h1>{SITE_NAME}</h1>
-  <p class="lede">Free tools for legal clinics, community organisations and pro bono counsel who want to bring a
-    perspective to a Charter appeal at the Supreme Court of Canada: find the appeals in time, meet the deadlines,
-    and see who has intervened before and who acted for them.</p>
+  <p class="lede">When the Supreme Court of Canada agrees to hear a Charter appeal, legal clinics, community
+    organisations and pro bono counsel have a short window to ask to intervene. These free tools help them find
+    those appeals in time, meet the deadlines, and see who has intervened before and who acted for them.</p>
   <div class="actions">{subscribe}<a class="btn{'' if subscribe else ' primary'}" href="monitor.html">Open Charter appeals</a>
     <a class="btn" href="calendar.ics">Add deadlines to your calendar</a></div>
   {callout}
   <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))}</p>
 </div></header>
 <main class="wrap">
+  {_story_strip(stats)}
   <h2>Open for intervention now</h2>
   {open_html}
   <p class="more"><a href="monitor.html">All open cases, schedules and suggested Ottawa agents in the Monitor &rarr;</a></p>
@@ -1084,6 +1346,7 @@ def build_site(db_path: str, out_dir: str, today: date | None = None, now: datet
     (out / "updates.html").write_text(build_updates_html(updates, load_notices(db), oral_baseline(), cases, now),
                                       encoding="utf-8")
     (out / "monitor.html").write_text(build_html(cases, today, now), encoding="utf-8")
+    (out / "about.html").write_text(build_about_html(cases, len(directory), now), encoding="utf-8")
     (out / "calendar.ics").write_text(build_ics(open_ + pending + in_progress, now), encoding="utf-8", newline="")
     (out / "cases.json").write_text(json.dumps({
         "generated": now.isoformat(timespec="seconds"), "source": REPO_URL,

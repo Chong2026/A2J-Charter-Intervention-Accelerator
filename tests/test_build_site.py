@@ -243,3 +243,29 @@ def test_updates_helpers(tmp_path):
     csvf.write_text("period,type_group,status,minutes\n2022-2025,Non-government,oral,5\n"
                     "2022-2025,Non-government,written_only,0\n2022-2025,Attorney General,oral,10\n", encoding="utf-8")
     assert build_site.oral_baseline(csvf) == {"ngo_filings": 2, "ngo_oral_pct": 50, "ngo_five_pct": 100, "ag_ten_pct": 100}
+
+
+def test_about_page_and_story(tmp_path):
+    make_db(tmp_path / "m.sqlite")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "site"), TODAY, NOW)
+    about = (tmp_path / "site" / "about.html").read_text(encoding="utf-8")
+    assert 'href="about.html" aria-current="page"' in about
+    for anchor in ("story", "data", "review", "ai", "decisions", "limits", "next"):
+        assert f'id="{anchor}"' in about
+    assert "Law Foundation of Ontario" in about and "Access to Algorithmic Justice" in about
+    home = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert 'class="story"' in home and 'href="about.html">How it was made' in home
+
+
+def test_dataset_stats_counts_the_repository_files():
+    st = build_site.dataset_stats()
+    assert st["charter"] == st["core"] + st["argued"]
+    assert st["old_not_charter"] <= st["old"] and 0 < st["ngo_share"] < 100
+    assert st["tp"] <= st["flagged"] and st["tp"] <= st["actual"]
+
+
+def test_dataset_stats_missing_files(tmp_path):
+    st = build_site.dataset_stats(tmp_path, tmp_path / "none.csv", tmp_path / "none.csv")
+    assert st == {}
+    page = build_site.build_about_html([], 0, NOW, st)
+    assert "How it was made" in page and "None" not in page
