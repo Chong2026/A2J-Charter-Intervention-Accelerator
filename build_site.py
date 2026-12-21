@@ -1067,8 +1067,10 @@ def build_about_html(cases: list[dict], n_agents: int, now: datetime, st: dict |
       the same result, and every result can be traced to a docket.</li>
     <li><strong>AI as a coding assistant.</strong> The code was written with Claude (Anthropic), through Claude Code.
       Every change was reviewed before it was merged, and the code is covered by automated tests.</li>
-    <li><strong>A group of subagents.</strong> [To fill in: how the group of subagents was used, what each did,
-      and how their work was checked.]</li>
+    <li><strong>Separate AI sessions for separate jobs.</strong> Each larger change, such as fixing a false health
+      warning or adding factum alerts, was handed to its own Claude Code session working on its own branch. Each
+      session proposed its change as a pull request with a plain-language description and tests, and I read each one
+      and merged it only when it was right.</li>
     <li><strong>Data.</strong> The original course dataset used a language model to extract intervener and counsel
       names. The rebuilt dataset reads them from the dockets with rule-based code instead.</li>
     <li><strong>Public data only.</strong> The project uses only public SCC and A2AJ data.</li>
