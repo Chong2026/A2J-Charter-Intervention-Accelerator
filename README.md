@@ -168,7 +168,9 @@ through Brevo, so the project never stores subscribers' addresses. One-time setu
 1. In Brevo (the free plan sends up to 300 emails a day), verify the sender address you
    want alerts to come from.
 2. Create one contact list for "every Charter case" and one for each section people can
-   choose (for example s. 7, s. 15, s. 2). Note each list's ID.
+   choose (for example s. 7, s. 15, s. 2). Note each list's ID. One list is enough to
+   start: Brevo's default list ("Your first list", ID 2) with `BREVO_LISTS` set to `all=2`
+   sends every Charter case to everyone on it; add section lists later.
 3. Create a sign-up form with double opt-in that lets people tick those lists, and set its
    link as the `SUBSCRIBE_URL` repository variable.
 4. Create an API key and save it as the `BREVO_API_KEY` repository secret.
