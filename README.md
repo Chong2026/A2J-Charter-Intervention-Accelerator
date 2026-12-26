@@ -86,11 +86,13 @@ The network map, heatmap and dashboards are rebuilt from the cleaned dataset wit
 - Runs daily on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
   an alert for each new Charter case to the maintainer and to subscribers. Each
   subscriber can choose Charter sections (e.g. only s. 7 and s. 15) and receives their
-  own email, with the Ottawa agents for each case. Subscribers are kept in the
-  `ALERT_SUBSCRIBERS` secret, one per line (`email` or `email | s. 7, s. 15`), so their
-  addresses are never published; `python run_monitor.py --preview-alerts` prints what each
-  would receive without sending anything. The site's "Get email alerts" button links to
-  the sign-up form set in the `SUBSCRIBE_URL` repository variable.
+  own email, with the Ottawa agents for each case. Subscribers sign up on a
+  [Brevo](https://www.brevo.com) form and are kept by Brevo, not in this repository: each
+  Charter section they can tick is a Brevo list, plus one list for every Charter case.
+  Brevo sends the alert, adds the unsubscribe link and handles unsubscribes (`brevo.py`).
+  `python run_monitor.py --preview-alerts` prints what each list would receive without
+  sending anything. The site's "Get email alerts" button links to the sign-up form set in
+  the `SUBSCRIBE_URL` repository variable. See "Subscriber alerts through Brevo" below.
 - Emails a factum update (`factum_alerts.py`) when the appellant's or respondent's
   factum is filed on a Charter appeal, and when the SCC posts the factums on the docket.
   It goes to the maintainer and to each subscriber whose sections match, with the next
@@ -118,6 +120,7 @@ scc_parse.py     parsing of SCC decision pages, dockets and scheduling letters
 scc_orders.py    reading intervener oral-argument rulings from docket orders
 alerts.py        alert email formatting and sending
 factum_alerts.py emails when a party factum is filed or the factums are made public
+brevo.py         sends subscriber alerts as Brevo campaigns (Brevo keeps the subscriber list)
 run_weekly.ps1   optional local runner for Windows
 scripts/         dataset rebuild (reclassify_scc, build_dataset), charts (build_visualizations), feed probes
 sql/             draft schema for the planned database migration
@@ -156,6 +159,29 @@ uv run --with requests --with beautifulsoup4 --with lxml python run_monitor.py
 To send email alerts, also set `ALERT_SMTP_HOST`, `ALERT_SMTP_PORT`,
 `ALERT_SMTP_USER`, `ALERT_SMTP_PASS` and `ALERT_TO` (see `secrets.example.ps1`).
 Without them the Monitor still runs and simply skips the email.
+
+### Subscriber alerts through Brevo
+
+The maintainer's alerts and health warnings go out by SMTP as above. Subscriber alerts go
+through Brevo, so the project never stores subscribers' addresses. One-time setup:
+
+1. In Brevo (the free plan sends up to 300 emails a day), verify the sender address you
+   want alerts to come from.
+2. Create one contact list for "every Charter case" and one for each section people can
+   choose (for example s. 7, s. 15, s. 2). Note each list's ID. One list is enough to
+   start: Brevo's default list ("Your first list", ID 2) with `BREVO_LISTS` set to `all=2`
+   sends every Charter case to everyone on it; add section lists later.
+3. Create a sign-up form with double opt-in that lets people tick those lists, and set its
+   link as the `SUBSCRIBE_URL` repository variable.
+4. Create an API key and save it as the `BREVO_API_KEY` repository secret.
+5. Set the repository variables `BREVO_LISTS` (for example `all=2, s. 7=3, s. 15=4, s. 2=5`;
+   `s. 7` also covers s. 7 doctrines and `s. 2` covers s. 2(a) to (d)) and `BREVO_SENDER`
+   (the verified sender address).
+6. Delete the old `ALERT_SUBSCRIBERS` secret. While `BREVO_API_KEY` is set, it is ignored.
+
+Each run groups the new cases (and factum updates) by the lists that should hear about them
+and sends each group as one Brevo campaign; someone on several of those lists gets one copy.
+If Brevo refuses a send, or a setting is missing, the run reports it as a health problem.
 
 To flag particular sections or doctrines, set `ALERT_SECTIONS`, e.g. `s. 7, s. 15`
 (on GitHub: Settings > Secrets and variables > Actions > Variables). `s. 7` also
