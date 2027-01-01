@@ -6,11 +6,12 @@ choice is a Brevo contact list, plus one list for "every Charter case". Brevo ke
 addresses, sends the email, adds the unsubscribe link and handles unsubscribes. This module
 only knows the list ids, set in the BREVO_LISTS repository variable:
 
-    all=2, s. 7=3, s. 15=4, s. 2=5
+    all=2, s. 2=3, s. 7=4, s. 8-14=5, s. 15=6
 
 For each run, the cases (or factum updates) are grouped by which lists should hear about them,
 and each group goes out as one Brevo email campaign to those lists. Brevo sends a contact who
-is on several of those lists a single copy.
+is on several of those lists a single copy. Once there are section lists, each email links to
+the subscriber's own Brevo profile update form, where they can tick different sections.
 
 Network code (send_campaign) is kept apart from the pure planning and formatting functions so
 those can be unit-tested without a network.
@@ -27,9 +28,25 @@ API_URL = "https://api.brevo.com/v3"
 SENDER_NAME = "SCC Charter Intervention Monitor"
 
 
+_RANGE = re.compile(r"s\. (\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})", re.I)
+
+
+def _expand_range(section: str) -> list[str]:
+    """'s. 8-14' -> ['s. 8', 's. 9', ... 's. 14']; anything else comes back as it is. The range
+    itself is kept too ('s. 16–22'), because charter_tags uses that one as a tag."""
+    m = _RANGE.fullmatch(section)
+    if not m:
+        return [section]
+    first, last = int(m.group(1)), int(m.group(2))
+    if first >= last:
+        raise ValueError(f"BREVO_LISTS range '{section}' should go from a lower to a higher section")
+    return [f"s. {n}" for n in range(first, last + 1)] + [f"s. {first}–{last}"]
+
+
 def parse_list_map(raw: str | None) -> list[tuple[list[str], int]]:
     """BREVO_LISTS -> [(sections, list id)]. Entries are separated by commas, semicolons or new
-    lines, each "sections=list id"; "all" (or "every") means every Charter case.
+    lines, each "sections=list id"; "all" (or "every") means every Charter case, and
+    "s. 8-14" means any section from 8 to 14.
 
         "all=2, s. 7=3, s.15=4"  ->  [([], 2), (["s. 7"], 3), (["s. 15"], 4)]
 
@@ -43,9 +60,15 @@ def parse_list_map(raw: str | None) -> list[tuple[list[str], int]]:
         name, lid = name.strip(), lid.strip()
         if not sep or not name or not lid.isdigit():
             raise ValueError(f"BREVO_LISTS entry '{entry}' is not 'section=list id' (e.g. 's. 7=3')")
-        sections = [] if name.lower() in ("all", "every") else parse_filter(name)
+        sections = [] if name.lower() in ("all", "every") else [
+            s for section in parse_filter(name) for s in _expand_range(section)]
         out.append((sections, int(lid)))
     return out
+
+
+def has_section_lists(list_map: list[tuple[list[str], int]]) -> bool:
+    """True if subscribers can choose sections, i.e. some list is for less than every case."""
+    return any(sections for sections, _ in list_map)
 
 
 def recipients_for(tags: list[str], list_map: list[tuple[list[str], int]]) -> tuple[int, ...]:
@@ -68,9 +91,11 @@ def group_by_lists(items: list[dict], list_map: list[tuple[list[str], int]]) -> 
 _URL = re.compile(r"https?://[^\s<>\"]+")
 
 
-def to_html(body: str, subscribe_url: str | None = None) -> str:
+def to_html(body: str, choose_sections: bool = False) -> str:
     """The plain-text alert as simple HTML (Brevo campaigns need HTML), with links made clickable
-    and a footer that says why the reader gets it, how to change sections and how to stop.
+    and a footer that says why the reader gets it and how to stop. choose_sections adds a link to
+    change sections: Brevo turns {{ update_profile }} into the reader's own profile update form
+    (the account's default one), already filled in with the lists they are on.
     Braces are escaped so text from the SCC can never be read as Brevo template code."""
     def esc(text: str) -> str:
         return html.escape(text).replace("{", "&#123;").replace("}", "&#125;")
@@ -85,13 +110,7 @@ def to_html(body: str, subscribe_url: str | None = None) -> str:
     parts.append(esc(body[last:]))
     text = "".join(parts)
 
-    if not subscribe_url:
-        change = ""
-    elif subscribe_url.lower().startswith("mailto:"):
-        change = f'To change your Charter sections, <a href="{esc(subscribe_url)}">email us</a>. '
-    else:
-        change = f'To change your Charter sections, fill in the <a href="{esc(subscribe_url)}">sign-up form</a> again. '
-
+    change = '<a href="{{ update_profile }}">Change your Charter sections</a>. ' if choose_sections else ""
     footer = ("You are receiving this because you signed up for alerts from the SCC Charter Intervention Monitor. "
               f'{change}<a href="{{{{ unsubscribe }}}}">Unsubscribe</a>.')
     return ('<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;white-space:pre-wrap">'

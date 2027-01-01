@@ -30,6 +30,26 @@ def test_parse_list_map():
         brevo.parse_list_map("s. 7")
 
 
+def test_parse_list_map_ranges():
+    (sections, lid), = brevo.parse_list_map("ss. 8-14=5")
+    assert lid == 5 and sections[0] == "s. 8" and "s. 14" in sections and "s. 15" not in sections
+    for raw in ("s. 8 - 14=5", "s. 8–14=5", "s. 8 to 14=5"):
+        assert brevo.parse_list_map(raw) == [(sections, 5)]
+    lists = brevo.parse_list_map("all=2, s. 2=3, s. 7=4, s. 8-14=5, s. 15=6, s. 16-22=7")
+    assert brevo.recipients_for(["s. 11(b)"], lists) == (2, 5)
+    assert brevo.recipients_for(["s. 8", "s. 24(2)"], lists) == (2, 5)
+    assert brevo.recipients_for(["s. 1", "s. 2(a)", "s. 15"], lists) == (2, 3, 6)
+    assert brevo.recipients_for(["s. 1"], lists) == (2,)               # "s. 1" is not "s. 11" or "s. 14"
+    assert brevo.recipients_for(["s. 16–22"], lists) == (2, 7)         # a tag that is itself a range
+    with pytest.raises(ValueError, match="lower to a higher"):
+        brevo.parse_list_map("s. 14-8=5")
+
+
+def test_has_section_lists():
+    assert brevo.has_section_lists(brevo.parse_list_map(LISTS))
+    assert not brevo.has_section_lists(brevo.parse_list_map("all=2"))
+
+
 def test_recipients_and_grouping():
     lists = brevo.parse_list_map(LISTS)
     assert brevo.recipients_for(["s. 7 – arbitrariness", "s. 15"], lists) == (2, 3, 4)
@@ -44,15 +64,13 @@ def test_recipients_and_grouping():
 
 def test_to_html_links_escapes_and_footer():
     body = "R. v. <Smith> {{ danger }} & co\n  https://www.scc-csc.ca/x/1/.\nnext line"
-    out = brevo.to_html(body, "https://example.org/form?a=1&b=2")
+    out = brevo.to_html(body, choose_sections=True)
     assert '<a href="https://www.scc-csc.ca/x/1/">https://www.scc-csc.ca/x/1/</a>.' in out
     assert "&lt;Smith&gt;" in out and "&amp; co" in out
     assert "{{ danger }}" not in out and "&#123;&#123; danger &#125;&#125;" in out   # never Brevo template code
     assert '<a href="{{ unsubscribe }}">Unsubscribe</a>' in out                     # Brevo fills this in
-    assert 'href="https://example.org/form?a=1&amp;b=2">sign-up form</a>' in out
-    assert "sign-up form" not in brevo.to_html("x")
-    mail = brevo.to_html("x", "mailto:alerts@example.org?subject=Subscribe")
-    assert 'href="mailto:alerts@example.org?subject=Subscribe">email us</a>' in mail and "sign-up form" not in mail
+    assert '<a href="{{ update_profile }}">Change your Charter sections</a>' in out  # and this
+    assert "update_profile" not in brevo.to_html("x") and "{{ unsubscribe }}" in brevo.to_html("x")
     assert "white-space:pre-wrap" in out and "next line" in out
 
 
@@ -106,7 +124,6 @@ def _brevo_env(monkeypatch, **extra):
     monkeypatch.setenv("BREVO_LISTS", LISTS)
     monkeypatch.setenv("BREVO_SENDER", "alerts@example.org")
     monkeypatch.delenv("ALERT_SUBSCRIBERS", raising=False)
-    monkeypatch.delenv("SUBSCRIBE_URL", raising=False)
     for k, v in extra.items():
         monkeypatch.setenv(k, v)
 
@@ -114,10 +131,9 @@ def _brevo_env(monkeypatch, **extra):
 def test_brevo_settings(monkeypatch, capsys):
     monkeypatch.delenv("BREVO_API_KEY", raising=False)
     assert run_monitor.brevo_settings() is None                      # not set up: old path
-    _brevo_env(monkeypatch, ALERT_SUBSCRIBERS="old@example.org", SUBSCRIBE_URL="https://example.org/f")
+    _brevo_env(monkeypatch, ALERT_SUBSCRIBERS="old@example.org")
     cfg = run_monitor.brevo_settings()
     assert cfg["sender"] == "alerts@example.org" and cfg["lists"][0] == ([], 2)
-    assert cfg["subscribe_url"] == "https://example.org/f"
     assert "delete that secret" in capsys.readouterr().err
     for broken in ("", "all=two"):
         monkeypatch.setenv("BREVO_LISTS", broken)
@@ -140,6 +156,16 @@ def test_send_to_subscribers_uses_brevo_not_smtp(monkeypatch):
     assert "Case 1" in sent[0]["html_body"] and "Case 2" not in sent[0]["html_body"]
     assert sent[0]["subject"] == "1 new Charter case granted leave to appeal at the SCC"
     assert "{{ unsubscribe }}" in sent[1]["html_body"]
+    assert all("{{ update_profile }}" in kw["html_body"] for kw in sent)
+
+
+def test_no_change_sections_link_while_everyone_gets_every_case(monkeypatch):
+    _brevo_env(monkeypatch, BREVO_LISTS="all=2")
+    sent = []
+    monkeypatch.setattr(brevo, "send_campaign", lambda **kw: sent.append(kw) or 7)
+    run_monitor.send_to_subscribers([_case("1", ["s. 7"]), _case("2", ["s. 8"])])
+    assert [tuple(kw["list_ids"]) for kw in sent] == [(2,)]
+    assert "update_profile" not in sent[0]["html_body"] and "{{ unsubscribe }}" in sent[0]["html_body"]
 
 
 def test_brevo_failure_is_a_health_problem_and_others_still_go(monkeypatch):

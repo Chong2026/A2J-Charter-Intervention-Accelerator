@@ -528,8 +528,7 @@ def brevo_settings(health: "Health | None" = None) -> dict | None:
         return None
     if os.environ.get("ALERT_SUBSCRIBERS"):
         print("! ALERT_SUBSCRIBERS is ignored because Brevo is set up; delete that secret.", file=sys.stderr)
-    return {"api_key": key, "lists": list_map, "sender": sender,
-            "subscribe_url": (os.environ.get("SUBSCRIBE_URL") or "").strip() or None}
+    return {"api_key": key, "lists": list_map, "sender": sender}
 
 
 def send_brevo_campaigns(cfg: dict, campaigns: list[tuple[tuple[int, ...], str, str]], kind: str,
@@ -542,7 +541,8 @@ def send_brevo_campaigns(cfg: dict, campaigns: list[tuple[tuple[int, ...], str, 
         try:
             brevo.send_campaign(api_key=cfg["api_key"], sender_email=cfg["sender"],
                                 name=brevo.campaign_name(kind, list_ids), subject=subject,
-                                html_body=brevo.to_html(body, cfg["subscribe_url"]), list_ids=list_ids,
+                                html_body=brevo.to_html(body, brevo.has_section_lists(cfg["lists"])),
+                                list_ids=list_ids,
                                 **({"session": session} if session else {}))
             sent += 1
         except Exception as e:
@@ -639,7 +639,8 @@ def send_brevo_test(db, list_id: str, session=None) -> int:
             "It repeats the most recent Charter case; nothing new has been granted.\n\n" + body)
     cid = brevo.send_campaign(api_key=cfg["api_key"], sender_email=cfg["sender"],
                               name=brevo.campaign_name("test", (int(list_id),)), subject=f"[TEST] {subject}",
-                              html_body=brevo.to_html(body, cfg["subscribe_url"]), list_ids=(int(list_id),),
+                              html_body=brevo.to_html(body, brevo.has_section_lists(cfg["lists"])),
+                              list_ids=(int(list_id),),
                               **({"session": session} if session else {}))
     print(f"Sent a [TEST] alert as Brevo campaign {cid} to list {int(list_id)} only.")
     return cid
