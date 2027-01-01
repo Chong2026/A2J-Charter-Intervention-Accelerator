@@ -165,3 +165,22 @@ def test_plan_brevo_factum_updates_groups_events():
     plan = run_monitor.plan_brevo_factum_updates(events, brevo.parse_list_map(LISTS), date(2026, 12, 17))
     assert [p[0] for p in plan] == [(2, 4), (2,)]
     assert "Case 1" in plan[0][2] and "Case 2" not in plan[0][2]
+
+
+def test_send_brevo_test_goes_to_one_list_only(monkeypatch, tmp_path):
+    import sqlite3
+    _brevo_env(monkeypatch)
+    db = sqlite3.connect(":memory:")
+    run_monitor.ensure_schema(db)
+    with pytest.raises(SystemExit, match="No Charter case"):
+        run_monitor.send_brevo_test(db, "7")
+    monkeypatch.setattr(run_monitor, "get_charter_cases_for_alert",
+                        lambda db, only_unalerted=True: [_case("9", ["s. 7"])])
+    db.execute("INSERT INTO pending_cases (case_no, title, granted_on, is_charter) VALUES ('9', 'Case 9', '2026-12-01', 1)")
+    sent = []
+    monkeypatch.setattr(brevo, "send_campaign", lambda **kw: sent.append(kw) or 55)
+    assert run_monitor.send_brevo_test(db, "7") == 55
+    assert sent[0]["list_ids"] == (7,) and sent[0]["subject"].startswith("[TEST] ")
+    assert "This is a test" in sent[0]["html_body"] and "Case 9" in sent[0]["html_body"]
+    with pytest.raises(SystemExit, match="a number"):
+        run_monitor.send_brevo_test(db, "all")

@@ -179,6 +179,12 @@ through Brevo, so the project never stores subscribers' addresses. One-time setu
    (the verified sender address).
 6. Delete the old `ALERT_SUBSCRIBERS` secret. While `BREVO_API_KEY` is set, it is ignored.
 
+To test without waiting for a new case, make a Brevo list with only your own address, then in
+the Actions tab choose "Run workflow" and enter that list's ID as "Brevo test list". The most
+recent Charter case goes to that list only, marked [TEST] (locally:
+`python run_monitor.py --brevo-test LIST_ID`). A normal run emails only new cases and factum
+updates, so a manual run with nothing new sends nothing.
+
 Each run groups the new cases (and factum updates) by the lists that should hear about them
 and sends each group as one Brevo campaign; someone on several of those lists gets one copy.
 If Brevo refuses a send, or a setting is missing, the run reports it as a health problem.
