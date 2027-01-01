@@ -26,3 +26,12 @@ $env:ALERT_TO   = "you@gmail.com"
 # What to do with them: "extra" (default) = an extra priority email for those cases
 # on top of the usual alert covering every Charter case; "only" = email only those cases.
 # $env:ALERT_SECTIONS_MODE = "extra"
+
+# --- Subscriber alerts through Brevo (subscribers are kept by Brevo, not here) ---
+# $env:BREVO_API_KEY = "your-brevo-api-key"
+# Which Brevo list holds which sections ("all" = every Charter case):
+# $env:BREVO_LISTS = "all=2, s. 7=3, s. 15=4"
+# The sender address verified in Brevo:
+# $env:BREVO_SENDER = "you@example.com"
+# The sign-up form, linked in the emails so subscribers can change their sections:
+# $env:SUBSCRIBE_URL = "https://your-brevo-form-link"
