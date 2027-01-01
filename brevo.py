@@ -85,8 +85,13 @@ def to_html(body: str, subscribe_url: str | None = None) -> str:
     parts.append(esc(body[last:]))
     text = "".join(parts)
 
-    change = (f'To change your Charter sections, fill in the <a href="{esc(subscribe_url)}">sign-up form</a> again. '
-              if subscribe_url else "")
+    if not subscribe_url:
+        change = ""
+    elif subscribe_url.lower().startswith("mailto:"):
+        change = f'To change your Charter sections, <a href="{esc(subscribe_url)}">email us</a>. '
+    else:
+        change = f'To change your Charter sections, fill in the <a href="{esc(subscribe_url)}">sign-up form</a> again. '
+
     footer = ("You are receiving this because you signed up for alerts from the SCC Charter Intervention Monitor. "
               f'{change}<a href="{{{{ unsubscribe }}}}">Unsubscribe</a>.')
     return ('<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;white-space:pre-wrap">'

@@ -51,6 +51,8 @@ def test_to_html_links_escapes_and_footer():
     assert '<a href="{{ unsubscribe }}">Unsubscribe</a>' in out                     # Brevo fills this in
     assert 'href="https://example.org/form?a=1&amp;b=2">sign-up form</a>' in out
     assert "sign-up form" not in brevo.to_html("x")
+    mail = brevo.to_html("x", "mailto:alerts@example.org?subject=Subscribe")
+    assert 'href="mailto:alerts@example.org?subject=Subscribe">email us</a>' in mail and "sign-up form" not in mail
     assert "white-space:pre-wrap" in out and "next line" in out
 
 
