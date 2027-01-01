@@ -621,6 +621,30 @@ def preview_alerts(db, n: int = 3) -> None:
             print(f"\n--- To {sub['email']} ({secs}): nothing in these cases ---")
 
 
+def send_brevo_test(db, list_id: str, session=None) -> int:
+    """Send the most recent Charter case as a [TEST] Brevo campaign to one Brevo list only (a test
+    list holding just the maintainer), to check the Brevo key, sender and wording without waiting
+    for a new case. Nothing is marked as alerted. Returns the Brevo campaign id."""
+    if not str(list_id).strip().isdigit():
+        raise SystemExit(f"--brevo-test needs a Brevo list ID (a number), not '{list_id}'.")
+    cfg = brevo_settings()
+    if not cfg:
+        raise SystemExit("Set BREVO_API_KEY, BREVO_LISTS and BREVO_SENDER (or ALERT_FROM) first.")
+    row = db.execute("SELECT case_no FROM pending_cases WHERE is_charter = 1 ORDER BY granted_on DESC LIMIT 1").fetchone()
+    if not row:
+        raise SystemExit("No Charter case in the database to send as a test.")
+    cases = [c for c in get_charter_cases_for_alert(db, only_unalerted=False) if c["case_no"] == row[0]]
+    subject, body = format_alert_email(cases)
+    body = ("This is a test of the SCC Charter Intervention Monitor's email alerts. "
+            "It repeats the most recent Charter case; nothing new has been granted.\n\n" + body)
+    cid = brevo.send_campaign(api_key=cfg["api_key"], sender_email=cfg["sender"],
+                              name=brevo.campaign_name("test", (int(list_id),)), subject=f"[TEST] {subject}",
+                              html_body=brevo.to_html(body, cfg["subscribe_url"]), list_ids=(int(list_id),),
+                              **({"session": session} if session else {}))
+    print(f"Sent a [TEST] alert as Brevo campaign {cid} to list {int(list_id)} only.")
+    return cid
+
+
 def maybe_send_alerts(db, health: "Health | None" = None):
     """Email the not-yet-alerted Charter cases, if SMTP is configured.
 
@@ -736,7 +760,15 @@ def main():
     ap.add_argument("--preview-alerts", action="store_true",
                     help="print the emails for the 3 most recent Charter cases (maintainer and each subscriber "
                          "or Brevo list in BREVO_LISTS) without sending anything or contacting the SCC")
+    ap.add_argument("--brevo-test", metavar="LIST_ID",
+                    help="send the most recent Charter case as a [TEST] email to this one Brevo list only "
+                         "(a test list with just you), without contacting the SCC")
     args = ap.parse_args()
+    if args.brevo_test:
+        db = sqlite3.connect(args.db)
+        ensure_schema(db)
+        send_brevo_test(db, args.brevo_test)
+        return
     if args.preview_alerts:
         db = sqlite3.connect(args.db)
         ensure_schema(db)

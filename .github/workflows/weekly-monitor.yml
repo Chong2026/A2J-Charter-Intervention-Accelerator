@@ -8,7 +8,14 @@ on:
     # Cron syntax: minute hour day-of-month month day-of-week
     - cron: "37 12 * * *"
   # Lets you trigger a run manually from the Actions tab, to test without waiting for Monday.
-  workflow_dispatch: {}
+  # To test Brevo without waiting for a new case, fill in "Brevo test list": the most recent
+  # Charter case is sent as a [TEST] email to that one Brevo list only, and the Monitor does not run.
+  workflow_dispatch:
+    inputs:
+      brevo_test_list:
+        description: "Brevo test list ID (leave empty for a normal run)"
+        required: false
+        default: ""
 
 permissions:
   contents: write  # commit the updated database back to the repo
@@ -64,7 +71,14 @@ jobs:
           # Older way, used only while BREVO_API_KEY is not set: subscribers one per line,
           # "email" or "email | s. 7, s. 15". Delete this secret once Brevo is set up.
           ALERT_SUBSCRIBERS: ${{ secrets.ALERT_SUBSCRIBERS }}
-        run: python run_monitor.py
+          # Set only by a manual run with "Brevo test list" filled in (see workflow_dispatch above).
+          BREVO_TEST_LIST: ${{ github.event.inputs.brevo_test_list }}
+        run: |
+          if [ -n "$BREVO_TEST_LIST" ]; then
+            python run_monitor.py --brevo-test "$BREVO_TEST_LIST"
+          else
+            python run_monitor.py
+          fi
 
       - name: Commit updated database, if it changed
         if: always()
