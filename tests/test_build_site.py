@@ -269,3 +269,21 @@ def test_dataset_stats_missing_files(tmp_path):
     assert st == {}
     page = build_site.build_about_html([], 0, NOW, st)
     assert "How it was made" in page and "None" not in page
+
+
+def test_sender_note_with_copy_button(tmp_path, monkeypatch):
+    make_db(tmp_path / "m.sqlite")
+    monkeypatch.setenv("ALERT_SENDER_ADDRESS", "alerts@123.brevosend.com")
+    monkeypatch.delenv("SUBSCRIBE_URL", raising=False)
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "a"), TODAY, NOW)
+    assert 'class="sender-note"' not in (tmp_path / "a" / "monitor.html").read_text(encoding="utf-8")  # no sign-up, no note
+    monkeypatch.setenv("SUBSCRIBE_URL", "https://forms.example.org/charter-alerts")
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "b"), TODAY, NOW)
+    for page in ("index.html", "monitor.html"):
+        html = (tmp_path / "b" / page).read_text(encoding="utf-8")
+        assert "Alerts come from <code>alerts@123.brevosend.com</code>" in html
+        assert 'class="copy-btn" data-copy="alerts@123.brevosend.com">Copy</button>' in html
+        assert "navigator.clipboard" in html
+    monkeypatch.setenv("ALERT_SENDER_ADDRESS", 'x"><script>@evil.com')
+    build_site.build_site(str(tmp_path / "m.sqlite"), str(tmp_path / "c"), TODAY, NOW)
+    assert 'class="sender-note"' not in (tmp_path / "c" / "monitor.html").read_text(encoding="utf-8")   # not an address
