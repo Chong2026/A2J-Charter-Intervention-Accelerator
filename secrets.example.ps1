@@ -30,8 +30,8 @@ $env:ALERT_TO   = "you@gmail.com"
 # --- Subscriber alerts through Brevo (subscribers are kept by Brevo, not here) ---
 # $env:BREVO_API_KEY = "your-brevo-api-key"
 # Which Brevo list holds which sections ("all" = every Charter case):
-# $env:BREVO_LISTS = "all=2, s. 7=3, s. 15=4"
+# $env:BREVO_LISTS = "all=2, s. 2=3, s. 7=4, s. 8-14=5, s. 15=6"
 # The sender address verified in Brevo:
 # $env:BREVO_SENDER = "you@example.com"
-# The sign-up form, linked in the emails so subscribers can change their sections:
+# The sign-up form, linked from the site's "Get email alerts" button:
 # $env:SUBSCRIBE_URL = "https://your-brevo-form-link"

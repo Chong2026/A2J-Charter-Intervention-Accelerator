@@ -85,9 +85,9 @@ The network map, heatmap and dashboards are rebuilt from the cleaned dataset wit
   recorded on the docket, so this is a starting point for outreach, not an endorsement.
 - Runs daily on GitHub Actions (`.github/workflows/weekly-monitor.yml`) and emails
   an alert for each new Charter case to the maintainer and to subscribers. Each
-  subscriber can choose Charter sections (e.g. only s. 7 and s. 15) and receives their
-  own email, with the Ottawa agents for each case. Subscribers sign up on a
-  [Brevo](https://www.brevo.com) form and are kept by Brevo, not in this repository: each
+  subscriber can choose Charter sections (e.g. only s. 7 and s. 15), once section lists are
+  set up in Brevo, and receives their own email, with the Ottawa agents for each case.
+  Subscribers sign up on a [Brevo](https://www.brevo.com) form and are kept by Brevo, not in this repository: each
   Charter section they can tick is a Brevo list, plus one list for every Charter case.
   Brevo sends the alert, adds the unsubscribe link and handles unsubscribes (`brevo.py`).
   `python run_monitor.py --preview-alerts` prints what each list would receive without
@@ -167,16 +167,23 @@ through Brevo, so the project never stores subscribers' addresses. One-time setu
 
 1. In Brevo (the free plan sends up to 300 emails a day), verify the sender address you
    want alerts to come from.
-2. Create one contact list for "every Charter case" and one for each section people can
-   choose (for example s. 7, s. 15, s. 2). Note each list's ID. One list is enough to
-   start: Brevo's default list ("Your first list", ID 2) with `BREVO_LISTS` set to `all=2`
-   sends every Charter case to everyone on it; add section lists later.
-3. Create a sign-up form with double opt-in that lets people tick those lists, and set its
-   link as the `SUBSCRIBE_URL` repository variable.
+2. Create one contact list for "every Charter case" and one for each section (or group of
+   sections) people can choose. Note each list's ID. One list is enough to start: Brevo's
+   default list ("Your first list", ID 2) with `BREVO_LISTS` set to `all=2` sends every
+   Charter case to everyone on it; add section lists later.
+3. Create a sign-up form with double opt-in and set its link as the `SUBSCRIBE_URL`
+   repository variable. To let people choose sections, add a "Multi-list subscription" block
+   with those lists. In the form's Lists step, choose a separate list that is *not* in
+   `BREVO_LISTS`: everyone who signs up is added to the list chosen there, so choosing the
+   "every Charter case" list would send everyone everything.
+   Add the same block to Brevo's default profile update form (Forms > Profile update). Once
+   `BREVO_LISTS` has a section, every alert links to that form so people can change their choice.
 4. Create an API key and save it as the `BREVO_API_KEY` repository secret.
-5. Set the repository variables `BREVO_LISTS` (for example `all=2, s. 7=3, s. 15=4, s. 2=5`;
-   `s. 7` also covers s. 7 doctrines and `s. 2` covers s. 2(a) to (d)) and `BREVO_SENDER`
-   (the verified sender address).
+5. Set the repository variables `BREVO_LISTS` (for example
+   `all=2, s. 2=3, s. 7=4, s. 8-14=5, s. 15=6`; `s. 7` also covers s. 7 doctrines, `s. 2` covers
+   s. 2(a) to (d), and `s. 8-14` covers every section from 8 to 14. A case that raises none of
+   the listed sections, or whose section could not be identified, goes only to `all`) and
+   `BREVO_SENDER` (the verified sender address).
 6. Delete the old `ALERT_SUBSCRIBERS` secret. While `BREVO_API_KEY` is set, it is ignored.
 7. Optional: set `ALERT_SENDER_ADDRESS` to the address the alerts arrive from. Brevo replaces a
    free sender address such as Gmail with one ending in `brevosend.com`; copy it from the From
