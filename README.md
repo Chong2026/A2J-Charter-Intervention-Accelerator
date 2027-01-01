@@ -178,6 +178,10 @@ through Brevo, so the project never stores subscribers' addresses. One-time setu
    `s. 7` also covers s. 7 doctrines and `s. 2` covers s. 2(a) to (d)) and `BREVO_SENDER`
    (the verified sender address).
 6. Delete the old `ALERT_SUBSCRIBERS` secret. While `BREVO_API_KEY` is set, it is ignored.
+7. Optional: set `ALERT_SENDER_ADDRESS` to the address the alerts arrive from. Brevo replaces a
+   free sender address such as Gmail with one ending in `brevosend.com`; copy it from the From
+   line of the first alert. The site then shows it under "Get email alerts" with a Copy button,
+   so subscribers can add it to their contacts and keep the alerts out of spam.
 
 To test without waiting for a new case, make a Brevo list with only your own address, then in
 the Actions tab choose "Run workflow" and enter that list's ID as "Brevo test list". The most

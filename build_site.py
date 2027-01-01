@@ -95,6 +95,11 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size
 .btn { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px;
   background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.sender-note { color: var(--muted); font-size: 13px; margin: 12px 0 0; max-width: 640px; }
+.sender-note code { color: var(--text); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 1px 5px; word-break: break-all; }
+.copy-btn { font: inherit; font-size: 12px; margin-left: 4px; padding: 2px 8px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); }
 .updated { color: var(--muted); font-size: 13px; margin-top: 14px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
   margin: 36px 0 12px; font-weight: 600; }
@@ -1140,6 +1145,28 @@ def _subscribe_button() -> str:
     return f'<a class="btn primary" href="{_esc(sub_url)}">Get email alerts</a>' if sub_url else ""
 
 
+_EMAIL_ADDR = re.compile(r"^[^@\s<>\"']+@[^@\s<>\"']+\.[A-Za-z]{2,}$")
+
+
+def _sender_note() -> str:
+    """Under the sign-up button: the address the alerts come from, with a Copy button, so
+    subscribers can add it to their contacts or safe senders and keep alerts out of spam.
+    ALERT_SENDER_ADDRESS (a repository variable) is the address as subscribers see it, e.g. the
+    one Brevo sends from. Shown only with a sign-up link, and only if it looks like an address."""
+    addr = (os.environ.get("ALERT_SENDER_ADDRESS") or "").strip()
+    if not addr or not (os.environ.get("SUBSCRIBE_URL") or "").strip() or not _EMAIL_ADDR.match(addr):
+        return ""
+    a = _esc(addr)
+    return (f'<p class="sender-note">Alerts come from <code>{a}</code>'
+            f'<button type="button" class="copy-btn" data-copy="{a}">Copy</button>. '
+            'Add it to your contacts or safe senders so the alerts do not land in spam.</p>\n'
+            '<script>document.querySelectorAll(".copy-btn").forEach(function (b) {'
+            ' b.addEventListener("click", function () { var t = b.getAttribute("data-copy");'
+            ' var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 2000); };'
+            ' if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done, function () { prompt("Copy this address:", t); }); }'
+            ' else { prompt("Copy this address:", t); } }); });</script>')
+
+
 def build_home_html(cases: list[dict], n_agents: int, today: date, now: datetime,
                     featured: dict | None = None) -> str:
     """index.html: why the project exists, what is open for intervention now, and a map of the tools."""
@@ -1180,6 +1207,7 @@ def build_home_html(cases: list[dict], n_agents: int, today: date, now: datetime
     those appeals in time, meet the deadlines, and see who has intervened before and who acted for them.</p>
   <div class="actions">{subscribe}<a class="btn{'' if subscribe else ' primary'}" href="monitor.html">Open Charter appeals</a>
     <a class="btn" href="calendar.ics">Add deadlines to your calendar</a></div>
+  {_sender_note()}
   {callout}
   <p class="updated">Updated {_esc(_nice_date(now.date().isoformat()))}</p>
 </div></header>
@@ -1266,6 +1294,7 @@ def build_html(cases: list[dict], today: date, now: datetime) -> str:
       {subscribe}<a class="btn{'' if subscribe else ' primary'}" href="calendar.ics">Add deadlines to your calendar</a>
       <a class="btn" href="cases.json">Data (JSON)</a>
     </div>
+    {_sender_note()}
     <p class="updated">Updated {_esc(updated)} · checked daily against the SCC's leave decisions</p>
   </div>
 </header>

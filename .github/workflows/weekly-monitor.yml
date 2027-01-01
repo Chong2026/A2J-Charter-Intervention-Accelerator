@@ -116,6 +116,9 @@ jobs:
         env:
           # Optional: link for the "Get email alerts" button (a sign-up form or a mailto: link).
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          # Optional: the address alerts come from, as subscribers see it (shown with a Copy
+          # button so they can add it to their contacts and keep alerts out of spam).
+          ALERT_SENDER_ADDRESS: ${{ vars.ALERT_SENDER_ADDRESS }}
         run: python build_site.py
 
       - uses: actions/configure-pages@v5
